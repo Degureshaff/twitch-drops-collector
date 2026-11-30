@@ -5,11 +5,12 @@ const app = express();
 app.use(express.json());
 
 const tasks = [];
+const campaigns = [];
 
 app.get("/", (req, res) => {
   res.json({
     name: "Twitch Drops Auto Collector",
-    version: "3.0.0",
+    version: "3.1.0",
     mode: "cloud",
     status: "online"
   });
@@ -19,16 +20,20 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
+app.get("/api/campaigns", (req, res) => {
+  res.json({ campaigns });
+});
+
 app.get("/api/tasks", (req, res) => {
   res.json({ tasks });
 });
 
 app.post("/api/tasks", (req, res) => {
-  const { game, campaign, channel } = req.body;
+  const { game, campaign, channel = "" } = req.body;
 
-  if (!game || !campaign || !channel) {
+  if (!game || !campaign) {
     return res.status(400).json({
-      error: "game, campaign and channel are required"
+      error: "game and campaign are required"
     });
   }
 
