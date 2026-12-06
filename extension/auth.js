@@ -10,7 +10,7 @@ async function start(){
       const valid=await validate(saved.twitchTokens.access_token);
       if(valid){await finish(saved.twitchTokens);return;}
     }
-    const r=await fetch("https://id.twitch.tv/oauth2/device",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:formEncode({client_id:cfg.twitchClientId})});
+    const r=await fetch("https://id.twitch.tv/oauth2/device",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:formEncode({client_id:cfg.twitchClientId,scopes:""})});
     const d=await r.json();
     if(!r.ok)throw new Error(d.message||"Не удалось создать код авторизации");
     await chrome.storage.local.set({authSession:{device_code:d.device_code,interval:d.interval||5,expires_at:Date.now()+d.expires_in*1000}});
@@ -30,7 +30,7 @@ async function poll(d){
   const end=Date.now()+d.expires_in*1000;
   while(Date.now()<end){
     await sleep(interval*1000);
-    const r=await fetch("https://id.twitch.tv/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:formEncode({client_id:cfg.twitchClientId,device_code:d.device_code,grant_type:"urn:ietf:params:oauth:grant-type:device_code"})});
+    const r=await fetch("https://id.twitch.tv/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:formEncode({client_id:cfg.twitchClientId,device_code:d.device_code,scopes:"",grant_type:"urn:ietf:params:oauth:grant-type:device_code"})});
     const t=await r.json();
     if(r.ok&&t.access_token){await finish(t);return;}
     const error=t.message||t.error;
@@ -45,7 +45,7 @@ async function poll(d){
 async function finish(tokens){
   const v=await fetch("https://id.twitch.tv/oauth2/validate",{headers:{Authorization:"OAuth "+tokens.access_token}});
   if(!v.ok)throw new Error("Twitch не подтвердил токен.");
-  const info=await v.json();
+  await v.json();
   const u=await fetch("https://api.twitch.tv/helix/users",{headers:{"Client-Id":cfg.twitchClientId,Authorization:"Bearer "+tokens.access_token}});
   const userData=await u.json();
   if(!u.ok||!userData.data?.[0])throw new Error("Не удалось получить профиль Twitch.");
