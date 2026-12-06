@@ -3,65 +3,50 @@
   window.__tdaDropsScanner = true;
 
   const clean = value => (value || "").replace(/\s+/g, " ").trim();
-  const isDropsPage = location.pathname.startsWith("/drops/");
-
-  // On ordinary channel pages, report the real HTML5 player state.
-  // This does not start playback or count watch time locally; Twitch remains authoritative.
-  function startPlaybackMonitor() {
-    const ignoredRoutes = new Set([
-      "directory", "downloads", "jobs", "login", "logout", "p", "search",
-      "settings", "subscriptions", "turbo", "wallet", "videos", "activate",
-      "drops", "inventory", "store", "moderator", "payments"
-    ]);
-    const parts = location.pathname.split("/").filter(Boolean);
-    const channel = (parts[0] || "").toLowerCase();
-    if (!channel || ignoredRoutes.has(channel) || channel.includes(".")) return;
-
-    let lastFingerprint = "";
-    let lastWrite = 0;
-
-    const reportPlayback = () => {
-      const video = document.querySelector("video");
-      let state = "video-not-found";
-      if (video) {
-        if (video.ended) state = "ended";
-        else if (video.paused) state = "paused";
-        else if (video.readyState < 2) state = "buffering";
-        else state = "playing";
-      }
-
-      const now = Date.now();
-      const fingerprint = channel + "|" + state;
-      if (fingerprint === lastFingerprint && now - lastWrite < 15000) return;
-
-      lastFingerprint = fingerprint;
-      lastWrite = now;
-      chrome.storage.local.set({
-        watchPlayback: {
-          channel,
-          url: location.href,
-          state,
-          currentTime: video && Number.isFinite(video.currentTime) ? video.currentTime : null,
-          updatedAt: now
-        }
-      });
-    };
-
-    reportPlayback();
-    window.setInterval(reportPlayback, 5000);
-    document.addEventListener("visibilitychange", reportPlayback);
-    document.addEventListener("play", reportPlayback, true);
-    document.addEventListener("pause", reportPlayback, true);
-    document.addEventListener("loadeddata", reportPlayback, true);
-  }
-
-  if (!isDropsPage) {
-    startPlaybackMonitor();
-    return;
-  }
-
   const datePattern = /(\d{1,2}\s+[а-яё]{3,}|[A-Z][a-z]{2},?\s+\d{1,2}|\d{1,2}\s+[A-Z][a-z]{2})/i;
   const excluded = /^(drops и награды|инвентарь|все кампании|значок за посты в соцсетях|доступные кампании|доступные кампании drops)$/i;
+  const ignoredRoutes = new Set([
+    "directory", "downloads", "jobs", "login", "logout", "p", "search",
+    "settings", "subscriptions", "turbo", "wallet", "videos", "activate",
+    "drops", "inventory", "store", "moderator", "payments"
+  ]);
+
+  function channelFromPath() {
+    const channel = (location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase();
+    if (!channel || ignoredRoutes.has(channel) || channel.includes(".")) return "";
+    return channel;
+  }
+
+  // This reports the real visible page player state only.
+  // It never starts playback or invents elapsed watch time.
+  function reportPlayback() {
+    const channel = channelFromPath();
+    if (!channel) return;
+
+    const video = document.querySelector("video");
+    let state = "video-not-found";
+    if (video) {
+      if (video.ended) state = "ended";
+      else if (video.paused) state = "paused";
+      else if (video.readyState < 2) state = "buffering";
+      else state = "playing";
+    }
+
+    const now = Date.now();
+    const current = {
+      channel,
+      url: location.href,
+      state,
+      currentTime: video && Number.isFinite(video.currentTime) ? video.currentTime : null,
+      updatedAt: now
+    };
+    const fingerprint = channel + "|" + state;
+
+    if (fingerprint === lastPlaybackFingerprint && now - lastPlaybackWrite < 15000) return;
+    lastPlaybackFingerprint = fingerprint;
+    lastPlaybackWrite = now;
+    chrome.storage.local.set({ watchPlayback: current });
+  }
 
   function scanCampaigns() {
     const nodes = [...document.querySelectorAll('[aria-expanded], [role="button"], button')];
@@ -112,8 +97,7 @@
   }
 
   function scanProgress() {
-    const selectors = '[role="progressbar"], progress, [aria-valuenow]';
-    const nodes = [...document.querySelectorAll(selectors)];
+    const nodes = [...document.querySelectorAll('[role="progressbar"], progress, [aria-valuenow]')];
     const found = [];
     const seen = new Set();
 
@@ -185,36 +169,76 @@
   }
 
   function scanAll() {
-    const campaigns = scanCampaigns();
-    const progress = scanProgress();
-    return { campaigns, progress };
+    return { campaigns: scanCampaigns(), progress: scanProgress() };
   }
 
-  let timer;
-  const schedule = () => {
-    clearTimeout(timer);
-    timer = setTimeout(scanAll, 700);
-  };
+  let mode = "";
+  let lastPath = "";
+  let scanTimer = null;
+  let playbackTimer = null;
+  let observer = null;
+  let lastPlaybackFingerprint = "";
+  let lastPlaybackWrite = 0;
 
-  new MutationObserver(schedule).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ["aria-valuenow", "aria-valuemax", "aria-valuetext", "style"]
-  });
+  function scheduleScan() {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(scanAll, 700);
+  }
+
+  function activateRoute() {
+    const nextMode = location.pathname.startsWith("/drops/") ? "drops" : "channel";
+    const pathChanged = location.pathname !== lastPath;
+    lastPath = location.pathname;
+
+    if (nextMode === mode) {
+      if (pathChanged && nextMode === "drops") scheduleScan();
+      if (pathChanged && nextMode === "channel") reportPlayback();
+      return;
+    }
+
+    mode = nextMode;
+    clearTimeout(scanTimer);
+    if (playbackTimer) clearInterval(playbackTimer);
+    if (observer) observer.disconnect();
+    observer = null;
+    playbackTimer = null;
+
+    if (mode === "drops") {
+      observer = new MutationObserver(scheduleScan);
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ["aria-valuenow", "aria-valuemax", "aria-valuetext", "style"]
+      });
+      scanAll();
+    } else {
+      reportPlayback();
+      playbackTimer = setInterval(reportPlayback, 5000);
+    }
+  }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "TDA_SCAN") {
-      const result = scanAll();
-      sendResponse({ ok: true, ...result, count: result.campaigns });
+      if (mode !== "drops") {
+        sendResponse({ ok: false, error: "Not on a Twitch Drops page" });
+      } else {
+        const result = scanAll();
+        sendResponse({ ok: true, ...result, count: result.campaigns });
+      }
     }
     if (message?.type === "TDA_SCAN_PROGRESS") {
-      const count = scanProgress();
-      sendResponse({ ok: true, progress: count });
+      if (mode !== "drops") {
+        sendResponse({ ok: false, progress: 0 });
+      } else {
+        sendResponse({ ok: true, progress: scanProgress() });
+      }
     }
     return true;
   });
 
-  setTimeout(scanAll, 1400);
+  activateRoute();
+  window.addEventListener("popstate", activateRoute);
+  window.setInterval(activateRoute, 1200);
 })();
