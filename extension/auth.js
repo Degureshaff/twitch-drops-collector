@@ -9,6 +9,10 @@ async function start(){
     if(saved.twitchTokens?.access_token){
       const valid=await validate(saved.twitchTokens.access_token);
       if(valid){await finish(saved.twitchTokens);return;}
+      if(saved.twitchTokens.refresh_token){
+        const refreshed=await refreshToken(saved.twitchTokens.refresh_token);
+        if(refreshed){await finish(refreshed);return;}
+      }
     }
     const r=await fetch("https://id.twitch.tv/oauth2/device",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:formEncode({client_id:cfg.twitchClientId,scopes:""})});
     const d=await r.json();
@@ -24,6 +28,13 @@ async function start(){
 }
 async function validate(token){
   try{const r=await fetch("https://id.twitch.tv/oauth2/validate",{headers:{Authorization:"OAuth "+token}});return r.ok;}catch{return false;}
+}
+async function refreshToken(refresh){
+  try{
+    const r=await fetch("https://id.twitch.tv/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:formEncode({client_id:cfg.twitchClientId,grant_type:"refresh_token",refresh_token:refresh})});
+    const data=await r.json();
+    return r.ok&&data.access_token&&data.refresh_token?data:null;
+  }catch{return null;}
 }
 async function poll(d){
   let interval=Math.max(5,d.interval||5);
