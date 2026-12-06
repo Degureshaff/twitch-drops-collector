@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Twitch Drops Auto Collector",
-  "version": "4.4.0",
-  "description": "Twitch Drops companion with refreshed illustrated dashboard.",
+  "version": "4.6.0",
+  "description": "Twitch Drops companion with live progress reading from the Drops inventory page.",
   "action": {
     "default_title": "Twitch Drops Auto Collector",
     "default_popup": "popup.html"
