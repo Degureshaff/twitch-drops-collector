@@ -84,3 +84,9 @@ footer i{width:5px;height:5px;border-radius:50%;background:#9c55d6}
 .watchBottom span{font-size:8px;color:#c2a7db}
 .scanProgressBtn{padding:5px 8px;border:1px solid #5a3c72;border-radius:6px;background:#30203e;color:#e3c9ff;font-size:8px;font-weight:800}
 .watchProgress>small{display:block;margin-top:6px;color:#887b98;font-size:7px;line-height:1.4}
+
+
+.gameSearchWrap{display:grid;gap:6px;margin:10px 1px 2px;color:#a98bc9;font-size:8px;font-weight:800;letter-spacing:1.1px}
+.gameSearch{width:100%;padding:10px 11px;border:1px solid #4a345f;border-radius:8px;outline:none;background:#120d1a;color:#f7f2ff;font:inherit;font-size:10px;letter-spacing:0}
+.gameSearch::placeholder{color:#766984}
+.gameSearch:focus{border-color:#a45be0;box-shadow:0 0 0 2px #a45be022}
