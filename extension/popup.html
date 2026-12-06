@@ -13,14 +13,14 @@
       <div class="brandMark" aria-hidden="true">
         <svg viewBox="0 0 40 40"><path d="M8 5h27v21l-8 8h-7l-5 5v-5H8z" fill="currentColor"/><path d="M15 12h4v11h-4zm10 0h4v11h-4z" fill="#170d27"/></svg>
       </div>
-      <div class="brandText"><h1>Drops Collector</h1><span>AUTO FARMING <b>4.6</b></span></div>
+      <div class="brandText"><h1>Drops Collector</h1><span>LIVE DROP ASSISTANT <b>4.7</b></span></div>
     </div>
     <div class="liveStatus"><i></i><span id="status">ПРОВЕРКА</span></div>
   </header>
 
   <section class="accountPanel">
     <div class="accountAvatar" aria-hidden="true">T</div>
-    <div class="accountInfo"><span>TWITCH ACCOUNT</span><strong id="account">Не подключён</strong><small>Локальная авторизация</small></div>
+    <div class="accountInfo"><span>TWITCH ACCOUNT</span><strong id="account">Не подключён</strong><small>OAuth Twitch • данные хранятся локально</small></div>
     <div class="accountActions"><button id="connect" class="connectBtn">Подключить</button><button id="disconnect" class="disconnectBtn" hidden>Выйти</button></div>
   </section>
 
@@ -30,17 +30,21 @@
       <article class="metric"><div class="metricIcon violet">✦</div><div><strong id="campaignMetric">—</strong><span>Кампаний найдено</span></div></article>
       <article class="metric"><div class="metricIcon pink">▣</div><div><strong id="queueMetric">—</strong><span>В очереди</span></div></article>
     </div>
+
     <div class="watchProgress" aria-live="polite">
       <div class="watchTop"><div><span class="eyebrow">DROP PROGRESS</span><strong id="progressTitle">Прогресс просмотра</strong></div><span id="progressPercent" class="progressPercent">—</span></div>
       <div class="progressTrack"><div id="progressFill" class="progressFill"></div></div>
       <div class="watchBottom"><span id="progressRemaining">Осталось: нет данных</span><button id="scanProgress" class="scanProgressBtn">Обновить</button></div>
       <small id="progressUpdated">Открой Twitch → Drops → Инвентарь для чтения прогресса.</small>
     </div>
+
     <div class="featureRow">
-      <div class="featureIcon">◈</div><div class="featureText"><strong>Автопереключение эфиров</strong><span>Функция ещё не подключена</span></div><span class="featureState">СКОРО</span>
+      <div class="featureIcon">◈</div>
+      <div class="featureText"><strong>Поиск эфиров с Drops</strong><span id="watchFeatureDetail">Ищет live-каналы с официальным тегом DropsEnabled.</span></div>
+      <span id="watchFeatureState" class="featureState">HELIX API</span>
     </div>
     <div class="featureRow">
-      <div class="featureIcon">✓</div><div class="featureText"><strong>Автополучение наград</strong><span>Claim пока выполняется на Twitch</span></div><span class="featureState">ВРУЧНУЮ</span>
+      <div class="featureIcon">✓</div><div class="featureText"><strong>Получение награды</strong><span>Проверяй готовность и нажимай Claim в Twitch.</span></div><span class="featureState">ВРУЧНУЮ</span>
     </div>
   </section>
 
@@ -48,13 +52,19 @@
     <div class="sectionTitle taskHeading"><div><span class="eyebrow">TASK MANAGER</span><h2>Кампании и задания</h2><small id="scanInfo">Открой «Все кампании» на Twitch</small></div><button id="refresh" class="refreshBtn" title="Обновить список">↻</button></div>
     <nav class="tabs"><button class="tab active" id="campaignTab">Доступные кампании</button><button class="tab" id="inventoryTab">Инвентарь ↗</button></nav>
     <div id="campaignList" class="campaignList"></div>
+
+    <label class="gameSearchWrap" for="gameSearch">
+      <span>ИГРА / КАТЕГОРИЯ TWITCH</span>
+      <input id="gameSearch" class="gameSearch" type="text" placeholder="Например, Apex Legends">
+    </label>
+
     <div class="queueFooter"><div class="queueLabel"><span class="queueDot"></span><span>ОЧЕРЕДЬ СБОРА</span></div><span id="queueSummary">Выбери кампании</span></div>
-    <button id="start" class="startBtn" disabled><span>▶</span> НАЧАТЬ АВТОСБОР <span class="btnArrow">→</span></button>
-    <button id="stop" class="stopBtn" hidden>■　ОСТАНОВИТЬ ОЧЕРЕДЬ</button>
-    <p id="runStatus" class="runStatus">Выбери кампании для добавления в очередь.</p>
+    <button id="start" class="startBtn" disabled><span>⌕</span> НАЙТИ ЭФИР С DROPS <span class="btnArrow">→</span></button>
+    <button id="stop" class="stopBtn" hidden>■　ОСТАНОВИТЬ ОТСЛЕЖИВАНИЕ</button>
+    <p id="runStatus" class="runStatus">Выбери кампанию и найди live-эфир с Drops.</p>
   </section>
 
-  <footer><span><i></i> TWITCH DROPS COMPANION</span><span>v4.6.0</span></footer>
+  <footer><span><i></i> TWITCH DROPS COMPANION</span><span>v4.7.0</span></footer>
 </main>
 <script src="config.js"></script>
 <script src="popup.js"></script>
