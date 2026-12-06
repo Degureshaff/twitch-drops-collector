@@ -9,13 +9,24 @@ function setRunMessage(message,error=false){
 }
 
 async function render(){
- const d=await chrome.storage.local.get(["twitchUser","dropCampaigns","dropScanMeta","dropQueue","dropRunState"]);
+ const d=await chrome.storage.local.get(["twitchUser","dropCampaigns","dropScanMeta","dropQueue","dropRunState","dropProgress"]);
  currentUser=d.twitchUser||null;
  campaigns=Array.isArray(d.dropCampaigns)?d.dropCampaigns:[];
  selected=new Set(Array.isArray(d.dropQueue)?d.dropQueue:[]);
  if($("campaignMetric"))$("campaignMetric").textContent=campaigns.length;
  if($("queueMetric"))$("queueMetric").textContent=selected.size;
  if($("queueSummary"))$("queueSummary").textContent=selected.size?("Выбрано: "+selected.size):"Выбери кампании";
+ const progressItems=Array.isArray(d.dropProgress?.items)?d.dropProgress.items:[];
+ const progress=progressItems[0];
+ if($("progressTitle"))$("progressTitle").textContent=progress?.title||"Прогресс просмотра";
+ if($("progressPercent"))$("progressPercent").textContent=progress?progress.percent+"%":"—";
+ if($("progressFill"))$("progressFill").style.width=progress?progress.percent+"%":"0%";
+ if($("progressRemaining"))$("progressRemaining").textContent=progress
+  ?(progress.remainingPercent===0?"Награда готова к получению":("Осталось примерно "+progress.remainingPercent+"% просмотра"))
+  :"Осталось: нет данных";
+ if($("progressUpdated"))$("progressUpdated").textContent=d.dropProgress?.scannedAt
+  ?"Последняя проверка: "+new Date(d.dropProgress.scannedAt).toLocaleTimeString()
+  :"Открой Twitch → Drops → Инвентарь для чтения прогресса.";
  $("account").textContent=currentUser?currentUser.display_name||currentUser.login||"Подключён":"Не подключён";
  $("status").textContent=currentUser?"ПОДКЛЮЧЁН":"НЕ ПОДКЛЮЧЁН";
  $("status").style.color=currentUser?"#6ee7b7":"#fca5a5";
@@ -111,6 +122,26 @@ $("disconnect").addEventListener("click",async()=>{
  await render();
 });
 $("refresh").addEventListener("click",refreshCampaigns);
+$("scanProgress").addEventListener("click",async()=>{
+ const button=$("scanProgress");
+ button.disabled=true;button.textContent="…";
+ try{
+  const tabs=await chrome.tabs.query({url:"https://www.twitch.tv/drops/*"});
+  const inventory=tabs.find(t=>t.url?.includes("/drops/inventory"));
+  if(!inventory){
+   await chrome.tabs.create({url:"https://www.twitch.tv/drops/inventory"});
+   setRunMessage("Открыл инвентарь Twitch. Дождись загрузки страницы и нажми «Обновить» рядом с прогрессом.");
+  }else{
+   const response=await chrome.tabs.sendMessage(inventory.id,{type:"TDA_SCAN_PROGRESS"});
+   await new Promise(resolve=>setTimeout(resolve,250));
+   await render();
+   setRunMessage(response?.ok
+    ?"Проверка прогресса завершена. Найдено индикаторов: "+response.progress+"."
+    :"Twitch не вернул данные прогресса.",!response?.ok);
+  }
+ }catch(error){setRunMessage("Не удалось прочитать прогресс: "+error.message,true);}
+ finally{button.disabled=false;button.textContent="Обновить";}
+});
 $("inventoryTab").addEventListener("click",()=>{
  $("inventoryTab").classList.add("active");$("campaignTab").classList.remove("active");
  chrome.tabs.create({url:"https://www.twitch.tv/drops/inventory"});
@@ -160,7 +191,7 @@ $("stop").addEventListener("click",async()=>{
 });
 
 chrome.storage.onChanged.addListener((changes,area)=>{
- if(area==="local"&&(changes.dropCampaigns||changes.dropScanMeta||changes.twitchUser||changes.dropQueue||changes.dropRunState)){
+ if(area==="local"&&(changes.dropCampaigns||changes.dropScanMeta||changes.twitchUser||changes.dropQueue||changes.dropRunState||changes.dropProgress)){
   render().catch(error=>setRunMessage("Ошибка интерфейса: "+error.message,true));
  }
 });
