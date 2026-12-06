@@ -89,9 +89,11 @@
         url:location.href
       });
     }
-    chrome.storage.local.set({
-      dropProgress:{items:found,scannedAt:Date.now(),url:location.href}
-    });
+    if (found.length || location.pathname.includes("/drops/inventory")) {
+      chrome.storage.local.set({
+        dropProgress:{items:found,scannedAt:Date.now(),url:location.href}
+      });
+    }
     return found.length;
   }
 
