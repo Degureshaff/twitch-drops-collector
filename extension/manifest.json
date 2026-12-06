@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Twitch Drops Auto Collector",
-  "version": "4.8.0",
-  "description": "Finds Drops-enabled live streams and automatically switches channels when a stream ends.",
+  "version": "4.8.1",
+  "description": "Local Twitch Drops companion: finds eligible live streams, attempts local playback and switches channels when streams end.",
   "action": {
     "default_title": "Twitch Drops Auto Collector",
     "default_popup": "popup.html"
