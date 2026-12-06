@@ -164,6 +164,15 @@ async function openChannel(login) {
 
   if (existing) {
     await chrome.tabs.update(existing.id, { active: true });
+    try {
+      const ping = await chrome.tabs.sendMessage(existing.id, { type: "TDA_PLAYER_PING" });
+      if (!ping?.ok || ping.channel !== login.toLowerCase()) {
+        await chrome.tabs.reload(existing.id);
+      }
+    } catch {
+      // A tab left open before the extension update may not have the new content script.
+      await chrome.tabs.reload(existing.id);
+    }
     return existing.id;
   }
 
