@@ -72,3 +72,15 @@ footer{display:flex;justify-content:space-between;align-items:center;padding:12p
 footer span:first-child{display:flex;align-items:center;gap:6px}
 footer i{width:5px;height:5px;border-radius:50%;background:#9c55d6}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#57406c;border-radius:8px}
+
+.watchProgress{margin-top:12px;padding:11px 11px 9px;border:1px solid #4a3260;border-radius:11px;background:linear-gradient(110deg,#261934,#1b1425)}
+.watchTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.watchTop>div{min-width:0;display:grid;gap:4px}
+.watchTop strong{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progressPercent{font-size:17px;font-weight:900;color:#d8aaff;font-variant-numeric:tabular-nums}
+.progressTrack{height:8px;margin-top:9px;border-radius:20px;overflow:hidden;background:#0d0913;border:1px solid #473052}
+.progressFill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#7434bf,#d17cff);box-shadow:0 0 12px #a64df077;transition:width .35s ease}
+.watchBottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+.watchBottom span{font-size:8px;color:#c2a7db}
+.scanProgressBtn{padding:5px 8px;border:1px solid #5a3c72;border-radius:6px;background:#30203e;color:#e3c9ff;font-size:8px;font-weight:800}
+.watchProgress>small{display:block;margin-top:6px;color:#887b98;font-size:7px;line-height:1.4}
