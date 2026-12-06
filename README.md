@@ -18,7 +18,7 @@ The extension uses the public Client ID in `extension/config.js`. Twitch Device 
 - [x] Twitch Device Code Grant request with the required scopes field
 - [x] Store access/refresh tokens and Twitch profile in extension-local storage
 - [x] Validate saved access token on next opening
-- [ ] Refresh expired access tokens using one-time rotating refresh tokens
+- [x] Attempt refresh of expired access tokens and store the newly rotated refresh token
 - [ ] Real Drops campaign discovery
 - [ ] Reliable viewer progress tracking and reward claiming
 - [ ] Cloud playback / campaign queue
