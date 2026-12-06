@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Twitch Drops Auto Collector",
-  "version": "4.7.2",
-  "description": "Finds live Drops-enabled Twitch streams and reports player and Drops progress status.",
+  "version": "4.8.0",
+  "description": "Finds Drops-enabled live streams and automatically switches channels when a stream ends.",
   "action": {
     "default_title": "Twitch Drops Auto Collector",
     "default_popup": "popup.html"
   },
   "permissions": [
     "storage",
-    "tabs"
+    "tabs",
+    "alarms"
   ],
   "host_permissions": [
     "https://id.twitch.tv/*",
@@ -26,5 +27,8 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
 }
