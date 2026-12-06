@@ -13,7 +13,7 @@
       <div class="brandMark" aria-hidden="true">
         <svg viewBox="0 0 40 40"><path d="M8 5h27v21l-8 8h-7l-5 5v-5H8z" fill="currentColor"/><path d="M15 12h4v11h-4zm10 0h4v11h-4z" fill="#170d27"/></svg>
       </div>
-      <div class="brandText"><h1>Drops Collector</h1><span>AUTO FARMING <b>4.5</b></span></div>
+      <div class="brandText"><h1>Drops Collector</h1><span>AUTO FARMING <b>4.6</b></span></div>
     </div>
     <div class="liveStatus"><i></i><span id="status">ПРОВЕРКА</span></div>
   </header>
@@ -29,6 +29,12 @@
     <div class="metricGrid">
       <article class="metric"><div class="metricIcon violet">✦</div><div><strong id="campaignMetric">—</strong><span>Кампаний найдено</span></div></article>
       <article class="metric"><div class="metricIcon pink">▣</div><div><strong id="queueMetric">—</strong><span>В очереди</span></div></article>
+    </div>
+    <div class="watchProgress" aria-live="polite">
+      <div class="watchTop"><div><span class="eyebrow">DROP PROGRESS</span><strong id="progressTitle">Прогресс просмотра</strong></div><span id="progressPercent" class="progressPercent">—</span></div>
+      <div class="progressTrack"><div id="progressFill" class="progressFill"></div></div>
+      <div class="watchBottom"><span id="progressRemaining">Осталось: нет данных</span><button id="scanProgress" class="scanProgressBtn">Обновить</button></div>
+      <small id="progressUpdated">Открой Twitch → Drops → Инвентарь для чтения прогресса.</small>
     </div>
     <div class="featureRow">
       <div class="featureIcon">◈</div><div class="featureText"><strong>Автопереключение эфиров</strong><span>Функция ещё не подключена</span></div><span class="featureState">СКОРО</span>
@@ -48,7 +54,7 @@
     <p id="runStatus" class="runStatus">Выбери кампании для добавления в очередь.</p>
   </section>
 
-  <footer><span><i></i> TWITCH DROPS COMPANION</span><span>v4.5.0</span></footer>
+  <footer><span><i></i> TWITCH DROPS COMPANION</span><span>v4.6.0</span></footer>
 </main>
 <script src="config.js"></script>
 <script src="popup.js"></script>
