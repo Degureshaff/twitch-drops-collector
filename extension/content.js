@@ -19,7 +19,9 @@
 
   // This reports the real visible page player state only.
   // It never starts playback or invents elapsed watch time.
-  let endedNotified = false;\n\n  function reportPlayback() {
+  let endedNotified = false;
+
+  function reportPlayback() {
     const channel = channelFromPath();
     if (!channel) return;
 
@@ -30,6 +32,13 @@
       else if (video.paused) state = "paused";
       else if (video.readyState < 2) state = "buffering";
       else state = "playing";
+    }
+
+    if (state === "ended" && !endedNotified) {
+      endedNotified = true;
+      chrome.runtime.sendMessage({ type: "TDA_STREAM_ENDED" }).catch(() => {});
+    } else if (state === "playing") {
+      endedNotified = false;
     }
 
     const now = Date.now();
