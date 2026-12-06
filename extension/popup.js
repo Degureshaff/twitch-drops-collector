@@ -315,7 +315,11 @@ async function render() {
       : "Найти подходящий live-эфир";
 
   if (running) {
-    const playerText = run.status === "waiting-for-eligible-stream"\n      ? "Подходящий эфир не найден. Расширение продолжает поиск автоматически."\n      : run.status === "switched-awaiting-play"\n        ? "Открыт следующий канал: " + run.channel + ". Если видео не запустилось, нажми Play."\n        : playbackMatches && playback.state === "playing"
+    const playerText = run.status === "waiting-for-eligible-stream"
+      ? "Подходящий эфир не найден. Расширение продолжает поиск автоматически."
+      : run.status === "switched-awaiting-play"
+        ? "Открыт следующий канал: " + run.channel + ". Если видео не запустилось, нажми Play."
+        : playbackMatches && playback.state === "playing"
       ? "Плеер воспроизводится. Проверь прогресс на Twitch — только Twitch подтверждает начисление времени."
       : "Эфир открыт: " + run.channel + ". Нажми Play вручную, чтобы начать просмотр.";
     setRunMessage("Кампания: " + (run.campaign || run.gameName || "Drops") + ". " + playerText);
@@ -478,7 +482,10 @@ $("start").addEventListener("click", async () => {
       active: true,
       mode: "user-assisted-live-watch",
       campaign: match.campaign.title,
-      gameName: match.category.name,\n      gameId: match.category.id,\n      triedChannels: [],\n      switchCount: 0,
+      gameName: match.category.name,
+      gameId: match.category.id,
+      triedChannels: [],
+      switchCount: 0,
       channel: match.stream.user_login,
       channelName: match.stream.user_name,
       streamId: match.stream.id,
@@ -490,7 +497,8 @@ $("start").addEventListener("click", async () => {
       status: "channel-opened"
     };
 
-    await chrome.storage.local.set({ dropRunState: runState });\n    chrome.runtime.sendMessage({ type: "TDA_START_WATCHDOG" }).catch(() => {});
+    await chrome.storage.local.set({ dropRunState: runState });
+    chrome.runtime.sendMessage({ type: "TDA_START_WATCHDOG" }).catch(() => {});
     await render();
 
     setRunMessage(
