@@ -19,7 +19,7 @@
 
   // This reports the real visible page player state only.
   // It never starts playback or invents elapsed watch time.
-  function reportPlayback() {
+  let endedNotified = false;\n\n  function reportPlayback() {
     const channel = channelFromPath();
     if (!channel) return;
 
