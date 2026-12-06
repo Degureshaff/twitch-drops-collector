@@ -6,7 +6,7 @@
 
 ## Русский
 
-**Twitch Drops Auto Collector** — расширение-компаньон для Opera GX. Версия **4.7.2** ищет прямые эфиры с официальным тегом Twitch `DropsEnabled`, открывает выбранный канал и показывает состояние HTML5-плеера и доступный прогресс Drops.
+**Twitch Drops Auto Collector** — расширение-компаньон для Opera GX. Версия **4.8.0** ищет прямые эфиры с официальным тегом Twitch `DropsEnabled`, открывает выбранный канал и показывает состояние HTML5-плеера и доступный прогресс Drops.
 
 ### Что работает
 
@@ -55,7 +55,7 @@ Twitch Client ID в `extension/config.js` является публичным и
 
 ## English
 
-**Twitch Drops Auto Collector** is an Opera GX companion extension. Version **4.7.2** discovers live Twitch streams carrying the official `DropsEnabled` tag, opens the selected channel, and reports the HTML5 player state and Drops progress exposed by Twitch.
+**Twitch Drops Auto Collector** is an Opera GX companion extension. Version **4.8.0** discovers live Twitch streams carrying the official `DropsEnabled` tag, opens the selected channel, and reports the HTML5 player state and Drops progress exposed by Twitch.
 
 ### Implemented features
 
@@ -67,6 +67,8 @@ Twitch Client ID в `extension/config.js` является публичным и
 - Game/category lookup through the official Twitch Helix API.
 - Live-stream discovery and filtering by the official `DropsEnabled` tag.
 - Opens the selected channel in a normal Twitch tab.
+- Automatically checks whether the current stream is still live and switches to another unused `DropsEnabled` stream in the same game category when it goes offline.
+- Retries discovery about once per minute when no eligible replacement is available.
 - Reports player state: playing, paused, buffering, or player not found.
 - Reads progress values rendered by Twitch on Drops Inventory.
 
@@ -82,10 +84,11 @@ Twitch Client ID в `extension/config.js` является публичным и
 
 ### Important limitations
 
-- The extension does **not** press Play automatically and does not watch streams in the background. The user starts normal playback after the channel opens.
+- The extension does **not** press Play automatically. After a channel opens or switches, the user may need to start normal playback manually.
 - Player state is not proof that Twitch has credited watch time. Twitch controls progress and reward eligibility; verify them in Drops Inventory or Drops & More.
 - The `DropsEnabled` tag confirms that Twitch marked the stream as Drops-enabled, but it does not expose a dedicated official identifier for the exact reward to this extension. Confirm actual reward progress in Twitch.
-- Twitch grants progress toward only one channel/campaign at a time. The queue stores selected campaigns, but automatic completion and switching through every campaign are not implemented.
+- Switching is triggered by the player reporting an ended video or the Helix API reporting that the channel is no longer live. A temporary API/network failure delays the check; it is not proof that the stream ended.
+- Automatic failover applies to a stream ending/offline within the currently selected game category. It does not automatically identify completion of a specific reward or advance to another campaign.
 - Drops must currently be claimed manually.
 - Campaign and progress scanning on Twitch pages relies on page DOM and may need maintenance when Twitch changes its UI.
 - Progress percentages are shown only when Twitch exposes a readable progress indicator. The extension does not invent progress or watch time.
