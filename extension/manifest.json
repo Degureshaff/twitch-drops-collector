@@ -1,13 +1,30 @@
 {
   "manifest_version": 3,
   "name": "Twitch Drops Auto Collector",
-  "version": "4.1.0",
-  "description": "Twitch Drops companion: account connection and campaign dashboard.",
-  "action": { "default_title": "Twitch Drops Auto Collector", "default_popup": "popup.html" },
-  "permissions": ["storage", "tabs"],
+  "version": "4.2.0",
+  "description": "Персональный каталог Twitch Drops из авторизованной страницы Twitch.",
+  "action": {
+    "default_title": "Twitch Drops Auto Collector",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
   "host_permissions": [
     "https://id.twitch.tv/*",
     "https://api.twitch.tv/*",
     "https://www.twitch.tv/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.twitch.tv/drops/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
   ]
 }
