@@ -10,7 +10,7 @@ Current repository contains the Render API (root) and the Opera GX extension (ex
 5. Open the extension and choose **Connect Twitch**. Complete the activation in the separate tab and leave that tab open until success is shown.
 
 ## Twitch Developer app
-The extension uses the public Client ID in `extension/config.js`. Twitch Device Code Grant requires the app to be registered as a **Public** client. Do not put a Client Secret in this repository or in the extension.
+The extension uses the public Client ID in `extension/config.js`. In Twitch Developer Console, the app must be registered as a **Public** client for Device Code Grant. Do not put a Client Secret in this repository or in the extension.
 
 ## Current implementation status
 - [x] Opera extension manifest and popup UI
