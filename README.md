@@ -1,29 +1,33 @@
 # Twitch Drops Auto Collector
 
-Current repository contains the Render API (root) and the Opera GX extension (extension/).
+В репозитории находятся Render API (корень) и расширение Opera GX (`extension/`).
 
-## Install Opera GX extension v4.1
-1. Open `opera://extensions`.
-2. Enable Developer mode.
-3. Click **Load unpacked**.
-4. Select the `extension` folder from this repository.
-5. Open the extension and choose **Connect Twitch**. Complete the activation in the separate tab and leave that tab open until success is shown.
+## Установка Opera GX extension v4.2
+1. Откройте `opera://extensions`.
+2. Включите режим разработчика.
+3. Нажмите **Загрузить распакованное расширение**.
+4. Выберите папку `extension` из этого репозитория.
+5. Откройте Twitch под своим аккаунтом и перейдите на https://www.twitch.tv/drops/campaigns.
+6. Откройте расширение и нажмите **Обновить**. Если список не полный, прокрутите страницу Twitch вниз, дождитесь загрузки карточек и нажмите **Обновить** снова.
 
 ## Twitch Developer app
-The extension uses the public Client ID in `extension/config.js`. In Twitch Developer Console, the app must be registered as a **Public** client for Device Code Grant. Do not put a Client Secret in this repository or in the extension.
+Расширение использует публичный Client ID в `extension/config.js`. В Twitch Developer Console приложение должно быть зарегистрировано как **Public** для Device Code Grant. Не добавляйте Client Secret в репозиторий или расширение.
 
-## Current implementation status
-- [x] Opera extension manifest and popup UI
-- [x] Separate authorization tab, so closing the popup does not stop device-code polling
-- [x] Twitch Device Code Grant request with the required scopes field
-- [x] Store access/refresh tokens and Twitch profile in extension-local storage
-- [x] Validate saved access token on next opening
-- [x] Attempt refresh of expired access tokens and store the newly rotated refresh token
-- [ ] Real Drops campaign discovery
-- [ ] Reliable viewer progress tracking and reward claiming
-- [ ] Cloud playback / campaign queue
+## Реализовано
+- [x] Manifest V3 и интерфейс Opera GX
+- [x] Авторизация Twitch в отдельной вкладке
+- [x] Локальное хранение OAuth-токенов и профиля
+- [x] Проверка/обновление access token
+- [x] Content script для чтения карточек кампаний на странице Twitch Drops
+- [x] Локальное отображение названий кампаний, издателей, дат и обложек
 
-The current extension is an authorization/dashboard foundation. It does **not** yet automatically watch streams or claim Drops. Twitch does not provide a general Helix endpoint that lists every campaign available to a viewer and exposes their watch progress.
+## Ещё не реализовано
+- [ ] Гарантированное обнаружение всех кампаний при любых изменениях DOM Twitch
+- [ ] Надёжное отслеживание viewer watch progress
+- [ ] Автоматическое получение наград (Claim)
+- [ ] Выбор eligible-канала, очередь кампаний и автоматическое воспроизведение
+
+Сканер читает данные, уже отрисованные Twitch в авторизованной вкладке. Это не официальный публичный Drops API, структура страницы может меняться. Прогресс не подделывается. Cookies, пароль и OAuth-токены не отправляются на Render.
 
 ## Render API
-The existing root `server.js` remains unchanged. Its task and campaign arrays are in-memory only and reset when the service restarts. Render Free is not suitable for always-on remote browser playback.
+Корневой `server.js` остаётся отдельным API и не участвует в чтении кампаний. Массивы задач и кампаний на сервере хранятся в памяти и сбрасываются после перезапуска. Render Free не подходит для постоянно работающего удалённого браузера.
