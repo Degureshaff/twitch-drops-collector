@@ -16,7 +16,9 @@
 - Чтение карточек кампаний, уже загруженных на странице Twitch Drops.
 - Отображение названий кампаний, издателей, дат и обложек.
 - Выбор кампаний и сохранение очереди.
-- Обновлённый интерфейс версии 4.4 с тёмной фиолетовой темой.
+- Обновлённый интерфейс версии 4.6 с тёмной фиолетовой темой.
+- Чтение доступных индикаторов прогресса просмотра на странице Twitch Drops Inventory (если Twitch отображает их в DOM).
+- Полоска прогресса с процентом просмотра и оставшейся долей до награды.
 
 ### Установка в Opera GX
 
@@ -44,16 +46,18 @@
 - [x] Сканирование карточек кампаний на странице Twitch Drops.
 - [x] Отображение найденных кампаний.
 - [x] Выбор кампаний и сохранение очереди.
-- [x] Обновлённый дизайн интерфейса v4.4.
+- [x] Обновлённый дизайн интерфейса v4.6.
+- [x] Сканирование видимых индикаторов прогресса на странице Drops Inventory.
+- [x] Полоска прогресса и расчёт оставшегося процента на основе значений Twitch.
 
 **В разработке / пока не реализовано:**
 - [ ] Гарантированное обнаружение всех кампаний при любых изменениях интерфейса Twitch.
 - [ ] Автоматический поиск подходящего канала с активными Drops.
-- [ ] Автоматическое воспроизведение трансляции и надёжное отслеживание реального прогресса.
+- [ ] Автоматическое воспроизведение трансляции и непрерывное отслеживание прогресса просмотра.
 - [ ] Автоматическое нажатие Claim после того, как Twitch действительно откроет получение награды.
 - [ ] Полный автоматический переход между кампаниями.
 
-> **Важно:** кнопка «Начать сбор» сейчас формирует и сохраняет очередь и открывает страницу Twitch Drops. Она пока не запускает автоматический просмотр трансляций и не начисляет прогресс самостоятельно. Расширение не подделывает время просмотра или состояние наград.
+> **Важно:** кнопка «Начать сбор» сейчас формирует и сохраняет очередь и открывает страницу Twitch Drops. Она пока не запускает автоматический просмотр трансляций и не начисляет прогресс самостоятельно. Полоска прогресса только считывает значения, которые Twitch уже показал на странице Inventory; если таких значений нет, расширение показывает «Нет данных». Процент оставшегося просмотра не является оценкой минут или времени. Расширение не подделывает время просмотра или состояние наград.
 
 Сканер читает данные, которые Twitch уже отобразил в авторизованной вкладке. Это не официальный публичный Drops API; структура страницы может измениться. Cookies, пароль и OAuth-токены не отправляются на Render.
 
@@ -87,7 +91,9 @@
 - Reads campaign cards already rendered on the Twitch Drops page.
 - Displays campaign names, publishers, dates, and artwork.
 - Campaign selection and saved queue.
-- Version 4.4 redesigned interface with a dark purple theme.
+- Version 4.6 redesigned interface with a dark purple theme.
+- Reads visible watch-progress indicators from Twitch Drops Inventory when Twitch exposes them in the page DOM.
+- Displays a progress bar, watched percentage, and remaining percentage.
 
 ### Installation in Opera GX
 
@@ -115,16 +121,18 @@ The extension uses the public Client ID configured in `extension/config.js`. The
 - [x] Campaign-card scanning on the Twitch Drops page.
 - [x] Display of detected campaigns.
 - [x] Campaign selection and saved queue.
-- [x] Version 4.4 redesigned interface.
+- [x] Version 4.6 redesigned interface.
+- [x] Scanning visible progress indicators on the Drops Inventory page.
+- [x] Progress bar and remaining-percentage calculation based on Twitch values.
 
 **In progress / not implemented yet:**
 - [ ] Reliable detection of every campaign despite Twitch UI changes.
 - [ ] Automatic discovery of an eligible channel with Drops enabled.
-- [ ] Automatic stream playback and reliable tracking of actual watch progress.
+- [ ] Automatic stream playback and continuous watch-progress tracking.
 - [ ] Automatic Claim action after Twitch makes a reward claimable.
 - [ ] Fully automated progression through the campaign queue.
 
-> **Important:** the **Start Collecting** button currently creates and saves the queue and opens the Twitch Drops page. It does not yet automatically watch streams or earn watch progress. The extension does not fake watch time or reward status.
+> **Important:** the **Start Collecting** button currently creates and saves the queue and opens the Twitch Drops page. It does not yet automatically watch streams or earn watch progress. The progress bar only reads values Twitch has already rendered on the Inventory page; if no such values are exposed, it displays “No data”. The remaining percentage is not an estimate of minutes or time. The extension does not fake watch time or reward status.
 
 The scanner reads data that Twitch has already rendered in the signed-in browser tab. This is not an official public Drops API, and Twitch may change its page structure. Cookies, passwords, and OAuth tokens are not sent to Render.
 
