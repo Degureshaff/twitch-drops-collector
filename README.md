@@ -6,7 +6,7 @@
 
 ## Русский
 
-**Twitch Drops Auto Collector** — расширение-компаньон для Opera GX. Версия **4.7.0** ищет прямые эфиры с официальным тегом Twitch `DropsEnabled`, открывает выбранный канал и показывает состояние HTML5-плеера и доступный прогресс Drops.
+**Twitch Drops Auto Collector** — расширение-компаньон для Opera GX. Версия **4.7.1** ищет прямые эфиры с официальным тегом Twitch `DropsEnabled`, открывает выбранный канал и показывает состояние HTML5-плеера и доступный прогресс Drops.
 
 ### Что работает
 
@@ -55,7 +55,7 @@ Twitch Client ID в `extension/config.js` является публичным и
 
 ## English
 
-**Twitch Drops Auto Collector** is an Opera GX companion extension. Version **4.7.0** discovers live Twitch streams carrying the official `DropsEnabled` tag, opens the selected channel, and reports the HTML5 player state and Drops progress exposed by Twitch.
+**Twitch Drops Auto Collector** is an Opera GX companion extension. Version **4.7.1** discovers live Twitch streams carrying the official `DropsEnabled` tag, opens the selected channel, and reports the HTML5 player state and Drops progress exposed by Twitch.
 
 ### Implemented features
 
