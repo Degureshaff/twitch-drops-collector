@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drops Collector</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main>
+  <header><div class="logo">TD</div><div><h1>Drops Collector</h1><p>Автосбор Twitch Drops</p></div><span id="status" class="status">Проверка…</span></header>
+  <section class="account">
+    <div><small>АККАУНТ TWITCH</small><strong id="account">Не подключён</strong></div>
+    <button id="connect">Подключить Twitch</button>
+    <button id="disconnect" class="secondary" hidden>Отключить</button>
+  </section>
+  <nav><button class="tab active">Кампании</button><button class="tab" id="inventoryTab">Инвентарь</button></nav>
+  <section class="empty">
+    <div class="orb">✦</div><h2>Кампании Twitch Drops</h2>
+    <p id="campaignText">Сначала подключите аккаунт Twitch. Список кампаний пока не подключён к официальному источнику.</p>
+    <button id="refresh" class="secondary">Проверить подключение</button>
+  </section>
+  <footer>Версия 4.1.0 · Авторизация сохраняется отдельно от окна расширения</footer>
+</main>
+<script src="config.js"></script><script src="popup.js"></script>
+</body></html>
