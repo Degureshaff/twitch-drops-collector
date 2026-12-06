@@ -3,7 +3,7 @@ let campaigns = [];
 let selected = new Set();
 let currentUser = null;
 
-const normalize = value => (value || "").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+const normalize = value => (value || "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 function setRunMessage(message, error = false) {
   const el = $("runStatus");
