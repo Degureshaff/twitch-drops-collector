@@ -3,19 +3,18 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drops Collector</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <main>
-  <header><div class="logo">TD</div><div><h1>Drops Collector</h1><p>Автосбор Twitch Drops</p></div><span id="status" class="status">Проверка…</span></header>
+  <header><div class="logo">TD</div><div><h1>Drops Collector</h1><p>Персональные Twitch Drops</p></div><span id="status" class="status">Проверка…</span></header>
   <section class="account">
     <div><small>АККАУНТ TWITCH</small><strong id="account">Не подключён</strong></div>
-    <button id="connect">Подключить Twitch</button>
-    <button id="disconnect" class="secondary" hidden>Отключить</button>
+    <div class="actions"><button id="connect">Подключить Twitch</button><button id="disconnect" class="secondary" hidden>Отключить</button></div>
   </section>
-  <nav><button class="tab active">Кампании</button><button class="tab" id="inventoryTab">Инвентарь</button></nav>
-  <section class="empty">
-    <div class="orb">✦</div><h2>Кампании Twitch Drops</h2>
-    <p id="campaignText">Сначала подключите аккаунт Twitch. Список кампаний пока не подключён к официальному источнику.</p>
-    <button id="refresh" class="secondary">Проверить подключение</button>
+  <nav><button class="tab active" id="campaignTab">Кампании</button><button class="tab" id="inventoryTab">Инвентарь Twitch</button></nav>
+  <section class="catalog">
+    <div class="catalogHead"><div><h2>Твои кампании</h2><small id="scanInfo">Открой «Все кампании» на Twitch</small></div><button id="refresh" class="secondary">Обновить</button></div>
+    <div id="campaignList" class="campaignList"><div class="empty"><div class="orb">✦</div><p>Открой Twitch → Drops и награды → Все кампании. Расширение прочитает кампании, которые показывает твой аккаунт.</p><button id="openDrops">Открыть кампании Twitch</button></div></div>
+    <p class="note" id="notice">Список берётся из страницы Twitch. Прогресс и получение наград пока не автоматизированы.</p>
   </section>
-  <footer>Версия 4.1.0 · Авторизация сохраняется отдельно от окна расширения</footer>
+  <footer>Версия 4.2.0 · Данные читаются локально в Opera GX</footer>
 </main>
 <script src="config.js"></script><script src="popup.js"></script>
 </body></html>
