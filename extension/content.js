@@ -2,7 +2,7 @@
   if (window.__tdaDropsScanner) return;
   window.__tdaDropsScanner = true;
 
-  const clean = value => (value || "").replace(/\\s+/g, " ").trim();
+  const clean = value => (value || "").replace(/\s+/g, " ").trim();
   const isDropsPage = location.pathname.startsWith("/drops/");
 
   // On ordinary channel pages, report the real HTML5 player state.
@@ -60,7 +60,7 @@
     return;
   }
 
-  const datePattern = /(\\d{1,2}\\s+[а-яё]{3,}|[A-Z][a-z]{2},?\\s+\\d{1,2}|\\d{1,2}\\s+[A-Z][a-z]{2})/i;
+  const datePattern = /(\d{1,2}\s+[а-яё]{3,}|[A-Z][a-z]{2},?\s+\d{1,2}|\d{1,2}\s+[A-Z][a-z]{2})/i;
   const excluded = /^(drops и награды|инвентарь|все кампании|значок за посты в соцсетях|доступные кампании|доступные кампании drops)$/i;
 
   function scanCampaigns() {
@@ -83,7 +83,7 @@
       const full = clean(card.innerText || card.textContent);
       if (!full || full.length > 900) continue;
 
-      const lines = (card.innerText || card.textContent).split(/\\n+/).map(clean).filter(Boolean);
+      const lines = (card.innerText || card.textContent).split(/\n+/).map(clean).filter(Boolean);
       const title = lines.find(line =>
         !datePattern.test(line) && !excluded.test(line) && line.length > 2 && line.length < 100
       );
@@ -132,7 +132,7 @@
           node.getAttribute("aria-label"),
           node.textContent
         ].filter(Boolean).join(" "));
-        const match = hint.match(/(?:^|\\D)(\\d{1,3})\\s*%/);
+        const match = hint.match(/(?:^|\D)(\d{1,3})\s*%/);
         if (!match) continue;
         now = Number(match[1]);
         max = 100;
@@ -152,11 +152,11 @@
         }
       }
 
-      const lines = (best?.innerText || best?.textContent || "").split(/\\n+/).map(clean).filter(Boolean);
+      const lines = (best?.innerText || best?.textContent || "").split(/\n+/).map(clean).filter(Boolean);
       const title = lines.find(line =>
         line.length > 2 &&
         line.length < 100 &&
-        !/\\d+\\s*%/.test(line) &&
+        !/\d+\s*%/.test(line) &&
         !/progress|прогресс|watch time|время просмотра|claim|получить награду/i.test(line)
       ) || "Текущая награда";
 
