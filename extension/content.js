@@ -220,6 +220,14 @@
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message?.type === "TDA_PLAYER_PING") {
+      const video = document.querySelector("video");
+      sendResponse({
+        ok: true,
+        channel: channelFromPath(),
+        state: !video ? "video-not-found" : video.ended ? "ended" : video.paused ? "paused" : video.readyState < 2 ? "buffering" : "playing"
+      });
+    }
     if (message?.type === "TDA_SCAN") {
       if (mode !== "drops") {
         sendResponse({ ok: false, error: "Not on a Twitch Drops page" });
