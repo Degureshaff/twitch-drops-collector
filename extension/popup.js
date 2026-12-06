@@ -13,6 +13,9 @@ async function render(){
  currentUser=d.twitchUser||null;
  campaigns=Array.isArray(d.dropCampaigns)?d.dropCampaigns:[];
  selected=new Set(Array.isArray(d.dropQueue)?d.dropQueue:[]);
+ if($("campaignMetric"))$("campaignMetric").textContent=campaigns.length;
+ if($("queueMetric"))$("queueMetric").textContent=selected.size;
+ if($("queueSummary"))$("queueSummary").textContent=selected.size?("Выбрано: "+selected.size):"Выбери кампании";
  $("account").textContent=currentUser?currentUser.display_name||currentUser.login||"Подключён":"Не подключён";
  $("status").textContent=currentUser?"ПОДКЛЮЧЁН":"НЕ ПОДКЛЮЧЁН";
  $("status").style.color=currentUser?"#6ee7b7":"#fca5a5";
@@ -108,8 +111,14 @@ $("disconnect").addEventListener("click",async()=>{
  await render();
 });
 $("refresh").addEventListener("click",refreshCampaigns);
-$("inventoryTab").addEventListener("click",()=>chrome.tabs.create({url:"https://www.twitch.tv/drops/inventory"}));
-$("campaignTab").addEventListener("click",()=>render().catch(e=>setRunMessage(e.message,true)));
+$("inventoryTab").addEventListener("click",()=>{
+ $("inventoryTab").classList.add("active");$("campaignTab").classList.remove("active");
+ chrome.tabs.create({url:"https://www.twitch.tv/drops/inventory"});
+});
+$("campaignTab").addEventListener("click",()=>{
+ $("campaignTab").classList.add("active");$("inventoryTab").classList.remove("active");
+ render().catch(e=>setRunMessage(e.message,true));
+});
 
 $("start").addEventListener("click",async()=>{
  const button=$("start");
