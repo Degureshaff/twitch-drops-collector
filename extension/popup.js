@@ -16,7 +16,7 @@ async function render(){
  }
  campaigns.forEach((c,i)=>{
   const card=document.createElement("label");card.className="campaign";
-  const cb=document.createElement("input");cb.type="checkbox";cb.checked=selected.has(i);cb.addEventListener("change",()=>{cb.checked?selected.add(i):selected.delete(i);saveQueue();});
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=selected.has(c.title);cb.addEventListener("change",()=>{cb.checked?selected.add(c.title):selected.delete(c.title);saveQueue();});
   if(c.image){const img=document.createElement("img");img.src=c.image;img.alt="";img.referrerPolicy="no-referrer";card.append(img);}
   const body=document.createElement("span");body.className="campaignBody";
   const title=document.createElement("strong");title.textContent=c.title||"Кампания Twitch Drops";
@@ -43,7 +43,7 @@ $("refresh").addEventListener("click",refreshCampaigns);
 $("inventoryTab").addEventListener("click",()=>chrome.tabs.create({url:"https://www.twitch.tv/drops/inventory"}));
 $("campaignTab").addEventListener("click",render);
 $("start").addEventListener("click",async()=>{
- const queue=[...selected];if(!queue.length)return;
+ const queue=campaigns.filter(c=>selected.has(c.title)).map(c=>c.title);if(!queue.length)return;
  await chrome.storage.local.set({dropQueue:queue,dropRunState:{active:true,index:0,count:queue.length,startedAt:Date.now()}});
  await openDrops();await render();
 });
