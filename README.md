@@ -6,151 +6,99 @@
 
 ## Русский
 
-**Twitch Drops Auto Collector** — расширение для Opera GX, которое помогает просматривать доступные Twitch Drops кампании и управлять выбранной очередью.
+**Twitch Drops Auto Collector** — расширение-компаньон для Opera GX. Версия **4.7.0** ищет прямые эфиры с официальным тегом Twitch `DropsEnabled`, открывает выбранный канал и показывает состояние HTML5-плеера и доступный прогресс Drops.
 
-### Возможности
+### Что работает
 
-- Авторизация через Twitch в отдельной вкладке.
-- Локальное хранение OAuth-токенов и профиля Twitch.
-- Проверка и обновление access token.
-- Чтение карточек кампаний, уже загруженных на странице Twitch Drops.
-- Отображение названий кампаний, издателей, дат и обложек.
+- Подключение аккаунта через Twitch OAuth Device Code Flow.
+- Локальное хранение OAuth-токенов и профиля.
+- Проверка и обновление пользовательского токена.
+- Чтение кампаний, которые Twitch уже отобразил на странице Drops.
 - Выбор кампаний и сохранение очереди.
-- Обновлённый интерфейс версии 4.6 с тёмной фиолетовой темой.
-- Чтение доступных индикаторов прогресса просмотра на странице Twitch Drops Inventory (если Twitch отображает их в DOM).
-- Полоска прогресса с процентом просмотра и оставшейся долей до награды.
+- Поиск категории игры через официальный Twitch Helix API.
+- Поиск LIVE-эфиров в категории и фильтрация по официальному тегу `DropsEnabled`.
+- Открытие найденного канала в обычной вкладке Twitch.
+- Отслеживание состояния видеоплеера: воспроизводится, пауза, загрузка или плеер не найден.
+- Чтение прогресса, который Twitch отображает на странице Drops Inventory.
 
-### Установка в Opera GX
+### Как пользоваться
 
-1. Скачайте репозиторий: нажмите **Code → Download ZIP**.
-2. Распакуйте ZIP-архив в удобную папку.
-3. Откройте `opera://extensions`.
-4. Включите **Режим разработчика**.
-5. Нажмите **Загрузить распакованное расширение**.
-6. Выберите папку `extension` внутри распакованного проекта.
-7. Откройте Twitch и войдите в свой аккаунт.
-8. Перейдите на [Twitch Drops Campaigns](https://www.twitch.tv/drops/campaigns).
-9. Дождитесь загрузки кампаний, затем откройте расширение и нажмите **Обновить**. Если список неполный, прокрутите страницу Twitch вниз, дождитесь появления дополнительных карточек и повторите обновление.
+1. Откройте `opera://extensions`, включите режим разработчика и загрузите папку `extension`.
+2. В расширении нажмите **Подключить** и подтвердите Twitch Device Code.
+3. Откройте [Twitch Drops Campaigns](https://www.twitch.tv/drops/campaigns), дождитесь загрузки карточек и нажмите **Обновить** в расширении.
+4. Отметьте кампанию. В поле **Игра / категория Twitch** проверьте название категории. Если имя награды отличается от названия игры, вручную укажите точное название игры на Twitch (обычно английское).
+5. Нажмите **Найти эфир с Drops**. Расширение найдёт LIVE-канал с тегом `DropsEnabled` и откроет его.
+6. На странице Twitch нажмите **Play**. Состояние видеоплеера появится в расширении.
+7. Проверяйте официальный прогресс Twitch в [Drops Inventory](https://www.twitch.tv/drops/inventory). Когда награда станет доступна, нажмите **Claim** на Twitch.
 
-### Подключение Twitch
+### Важные ограничения
 
-Расширение использует публичный Client ID, указанный в `extension/config.js`. Twitch Developer-приложение должно поддерживать **Device Code Grant**. Не добавляйте Client Secret, пароль, cookies или OAuth-токены в репозиторий.
+- Расширение **не нажимает Play автоматически** и не смотрит эфир в фоновом режиме. После открытия канала пользователь запускает обычное воспроизведение.
+- Состояние плеера не является доказательством начисления времени. Начисление и итоговый процент определяет Twitch; проверяйте их в Drops Inventory или Drops & More.
+- Тег `DropsEnabled` подтверждает, что Twitch пометил эфир как Drops-enabled, но не даёт расширению отдельного официального идентификатора конкретной награды. Фактическое начисление нужно подтвердить в интерфейсе Twitch.
+- В Twitch прогресс можно получать только на одном канале/кампании одновременно. Очередь сохраняет выбранные кампании, но автоматическое прохождение всех кампаний и переключение после каждой награды пока не реализованы.
+- Награды Claim пока забираются вручную.
+- Сканирование карточек и прогресса в интерфейсе Twitch использует DOM и может потребовать обновления после изменений сайта.
+- Процент и оставшаяся доля показываются только тогда, когда Twitch предоставляет читаемый индикатор. Расширение не вычисляет несуществующий прогресс и не подделывает время.
 
-### Статус разработки
+### Авторизация и безопасность
 
-**Уже реализовано:**
-- [x] Manifest V3 и интерфейс Opera GX.
-- [x] Авторизация Twitch в отдельной вкладке.
-- [x] Локальное хранение OAuth-токенов и профиля.
-- [x] Проверка и обновление access token.
-- [x] Сканирование карточек кампаний на странице Twitch Drops.
-- [x] Отображение найденных кампаний.
-- [x] Выбор кампаний и сохранение очереди.
-- [x] Обновлённый дизайн интерфейса v4.6.
-- [x] Сканирование видимых индикаторов прогресса на странице Drops Inventory.
-- [x] Полоска прогресса и расчёт оставшегося процента на основе значений Twitch.
-
-**В разработке / пока не реализовано:**
-- [ ] Гарантированное обнаружение всех кампаний при любых изменениях интерфейса Twitch.
-- [ ] Автоматический поиск подходящего канала с активными Drops.
-- [ ] Автоматическое воспроизведение трансляции и непрерывное отслеживание прогресса просмотра.
-- [ ] Автоматическое нажатие Claim после того, как Twitch действительно откроет получение награды.
-- [ ] Полный автоматический переход между кампаниями.
-
-> **Важно:** кнопка «Начать сбор» сейчас формирует и сохраняет очередь и открывает страницу Twitch Drops. Она пока не запускает автоматический просмотр трансляций и не начисляет прогресс самостоятельно. Полоска прогресса только считывает значения, которые Twitch уже показал на странице Inventory; если таких значений нет, расширение показывает «Нет данных». Процент оставшегося просмотра не является оценкой минут или времени. Расширение не подделывает время просмотра или состояние наград.
-
-Сканер читает данные, которые Twitch уже отобразил в авторизованной вкладке. Это не официальный публичный Drops API; структура страницы может измениться. Cookies, пароль и OAuth-токены не отправляются на Render.
-
-### Render API
-
-Корневой `server.js` — отдельный API и не участвует в чтении кампаний расширением. Данные задач и кампаний на сервере хранятся в памяти и могут сбрасываться после перезапуска. Render Free не предназначен для постоянно работающего удалённого браузера.
+Twitch Client ID в `extension/config.js` является публичным идентификатором приложения. Не добавляйте в репозиторий Client Secret, пароли, cookies, access token или refresh token. OAuth-токены и профиль остаются в локальном хранилище расширения и не отправляются на Render.
 
 ### Структура проекта
 
 - `extension/` — расширение Opera GX.
-- `server.js` — отдельный серверный API.
+- `server.js` — отдельный вспомогательный API; поиск трансляций расширением выполняется напрямую через Twitch Helix API.
 - `package.json` — зависимости и команда запуска сервера.
-
-### Безопасность
-
-- Не публикуйте Twitch Client Secret.
-- Не отправляйте никому свои пароли, cookies, access token или refresh token.
-- Используйте расширение только со своим аккаунтом и соблюдайте правила Twitch.
 
 ---
 
 ## English
 
-**Twitch Drops Auto Collector** is an Opera GX extension that helps you view available Twitch Drops campaigns and manage a selected campaign queue.
+**Twitch Drops Auto Collector** is an Opera GX companion extension. Version **4.7.0** discovers live Twitch streams carrying the official `DropsEnabled` tag, opens the selected channel, and reports the HTML5 player state and Drops progress exposed by Twitch.
 
-### Features
+### Implemented features
 
-- Twitch authorization in a separate browser tab.
-- Local storage for OAuth tokens and the Twitch profile.
-- Access-token validation and refresh.
-- Reads campaign cards already rendered on the Twitch Drops page.
-- Displays campaign names, publishers, dates, and artwork.
-- Campaign selection and saved queue.
-- Version 4.6 redesigned interface with a dark purple theme.
-- Reads visible watch-progress indicators from Twitch Drops Inventory when Twitch exposes them in the page DOM.
-- Displays a progress bar, watched percentage, and remaining percentage.
+- Twitch OAuth Device Code Flow.
+- Local storage for the OAuth tokens and Twitch profile.
+- User-token validation and refresh.
+- Reads campaigns already rendered on Twitch Drops pages.
+- Campaign selection and local queue storage.
+- Game/category lookup through the official Twitch Helix API.
+- Live-stream discovery and filtering by the official `DropsEnabled` tag.
+- Opens the selected channel in a normal Twitch tab.
+- Reports player state: playing, paused, buffering, or player not found.
+- Reads progress values rendered by Twitch on Drops Inventory.
 
-### Installation in Opera GX
+### Usage
 
-1. Download the repository using **Code → Download ZIP**.
-2. Extract the ZIP archive to a folder.
-3. Open `opera://extensions`.
-4. Enable **Developer mode**.
-5. Click **Load unpacked**.
-6. Select the `extension` folder inside the extracted project.
-7. Open Twitch and sign in to your account.
-8. Visit [Twitch Drops Campaigns](https://www.twitch.tv/drops/campaigns).
-9. Wait for the campaigns to load, then open the extension and click **Refresh**. If the list is incomplete, scroll down the Twitch page, wait for more campaign cards to load, and refresh again.
+1. Open `opera://extensions`, enable Developer mode, and load the `extension` folder.
+2. Click **Connect** and complete Twitch Device Code authorization.
+3. Open [Twitch Drops Campaigns](https://www.twitch.tv/drops/campaigns), wait for campaign cards to load, and click **Refresh** in the extension.
+4. Select a campaign and check the **Game / Twitch category** field. If the reward name is not the game name, enter the exact Twitch game category (usually in English).
+5. Click **Find Drops stream**. The extension finds a LIVE channel carrying the `DropsEnabled` tag and opens it.
+6. Click **Play** on Twitch. The extension reports the player state.
+7. Check actual progress in [Drops Inventory](https://www.twitch.tv/drops/inventory). Click **Claim** on Twitch when the reward becomes available.
 
-### Twitch connection
+### Important limitations
 
-The extension uses the public Client ID configured in `extension/config.js`. The Twitch Developer application must support **Device Code Grant**. Never add a Client Secret, password, cookies, or OAuth tokens to the repository.
+- The extension does **not** press Play automatically and does not watch streams in the background. The user starts normal playback after the channel opens.
+- Player state is not proof that Twitch has credited watch time. Twitch controls progress and reward eligibility; verify them in Drops Inventory or Drops & More.
+- The `DropsEnabled` tag confirms that Twitch marked the stream as Drops-enabled, but it does not expose a dedicated official identifier for the exact reward to this extension. Confirm actual reward progress in Twitch.
+- Twitch grants progress toward only one channel/campaign at a time. The queue stores selected campaigns, but automatic completion and switching through every campaign are not implemented.
+- Drops must currently be claimed manually.
+- Campaign and progress scanning on Twitch pages relies on page DOM and may need maintenance when Twitch changes its UI.
+- Progress percentages are shown only when Twitch exposes a readable progress indicator. The extension does not invent progress or watch time.
 
-### Development status
+### Authorization and security
 
-**Implemented:**
-- [x] Manifest V3 and Opera GX interface.
-- [x] Twitch authorization in a separate tab.
-- [x] Local storage for OAuth tokens and profile data.
-- [x] Access-token validation and refresh.
-- [x] Campaign-card scanning on the Twitch Drops page.
-- [x] Display of detected campaigns.
-- [x] Campaign selection and saved queue.
-- [x] Version 4.6 redesigned interface.
-- [x] Scanning visible progress indicators on the Drops Inventory page.
-- [x] Progress bar and remaining-percentage calculation based on Twitch values.
-
-**In progress / not implemented yet:**
-- [ ] Reliable detection of every campaign despite Twitch UI changes.
-- [ ] Automatic discovery of an eligible channel with Drops enabled.
-- [ ] Automatic stream playback and continuous watch-progress tracking.
-- [ ] Automatic Claim action after Twitch makes a reward claimable.
-- [ ] Fully automated progression through the campaign queue.
-
-> **Important:** the **Start Collecting** button currently creates and saves the queue and opens the Twitch Drops page. It does not yet automatically watch streams or earn watch progress. The progress bar only reads values Twitch has already rendered on the Inventory page; if no such values are exposed, it displays “No data”. The remaining percentage is not an estimate of minutes or time. The extension does not fake watch time or reward status.
-
-The scanner reads data that Twitch has already rendered in the signed-in browser tab. This is not an official public Drops API, and Twitch may change its page structure. Cookies, passwords, and OAuth tokens are not sent to Render.
-
-### Render API
-
-The root `server.js` is a separate API and is not involved in campaign scanning by the extension. Task and campaign arrays are stored in server memory and may reset after a restart. Render Free is not suitable for running a persistent remote browser.
+The Twitch Client ID in `extension/config.js` is a public application identifier. Never commit a Client Secret, password, cookies, access token, or refresh token. OAuth tokens and the Twitch profile remain in the extension's local storage and are not sent to Render.
 
 ### Project structure
 
 - `extension/` — Opera GX extension.
-- `server.js` — separate server API.
-- `package.json` — server dependencies and start command.
-
-### Security
-
-- Do not publish your Twitch Client Secret.
-- Never share your passwords, cookies, access tokens, or refresh tokens.
-- Use the extension only with your own account and follow Twitch's terms.
+- `server.js` — separate helper API; stream discovery runs directly through Twitch Helix API.
+- `package.json` — dependencies and start script.
 
 ---
 
