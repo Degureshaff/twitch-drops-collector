@@ -1,6 +1,7 @@
 const cfg=globalThis.APP_CONFIG;
 const $=id=>document.getElementById(id);
 const formEncode=o=>new URLSearchParams(o).toString();
+const formData=o=>{const f=new FormData();for(const [k,v] of Object.entries(o))f.append(k,v);return f;};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function start(){
   if(!cfg?.twitchClientId){$("title").textContent="Не настроен Client ID";return;}
@@ -14,7 +15,7 @@ async function start(){
         if(refreshed){await finish(refreshed);return;}
       }
     }
-    const r=await fetch("https://id.twitch.tv/oauth2/device",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:formEncode({client_id:cfg.twitchClientId,scopes:""})});
+    const r=await fetch("https://id.twitch.tv/oauth2/device",{method:"POST",body:formData({client_id:cfg.twitchClientId,scopes:""})});
     const d=await r.json();
     if(!r.ok)throw new Error(d.message||"Не удалось создать код авторизации");
     await chrome.storage.local.set({authSession:{device_code:d.device_code,interval:d.interval||5,expires_at:Date.now()+d.expires_in*1000}});
@@ -41,7 +42,7 @@ async function poll(d){
   const end=Date.now()+d.expires_in*1000;
   while(Date.now()<end){
     await sleep(interval*1000);
-    const r=await fetch("https://id.twitch.tv/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:formEncode({client_id:cfg.twitchClientId,device_code:d.device_code,scopes:"",grant_type:"urn:ietf:params:oauth:grant-type:device_code"})});
+    const r=await fetch("https://id.twitch.tv/oauth2/token",{method:"POST",body:formData({client_id:cfg.twitchClientId,device_code:d.device_code,scopes:"",grant_type:"urn:ietf:params:oauth:grant-type:device_code"})});
     const t=await r.json();
     if(r.ok&&t.access_token){await finish(t);return;}
     const error=t.message||t.error;
