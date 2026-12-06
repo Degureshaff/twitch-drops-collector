@@ -20,6 +20,9 @@
   // This reports the real visible page player state only.
   // It never starts playback or invents elapsed watch time.
   let endedNotified = false;
+  let autoplayAttemptKey = "";
+  let autoplayState = "not-attempted";
+  let autoplayPromise = false;
 
   function reportPlayback() {
     const channel = channelFromPath();
@@ -39,6 +42,9 @@
       chrome.runtime.sendMessage({ type: "TDA_STREAM_ENDED" }).catch(() => {});
     } else if (state === "playing") {
       endedNotified = false;
+      autoplayState = "started";
+    } else if (state === "paused" && autoplayState === "blocked") {
+      state = "autoplay-blocked";
     }
 
     const now = Date.now();
@@ -55,6 +61,43 @@
     lastPlaybackFingerprint = fingerprint;
     lastPlaybackWrite = now;
     chrome.storage.local.set({ watchPlayback: current });
+  }
+
+  // Start playback in the user's local Twitch tab only for the active queued channel.
+  // Respect browser autoplay restrictions; never force mute or fabricate watch time.
+  async function attemptLocalPlayback() {
+    if (autoplayPromise) return;
+    const channel = channelFromPath();
+    const video = document.querySelector("video");
+    if (!channel || !video || video.ended || !video.paused) return;
+
+    let run;
+    try {
+      const data = await chrome.storage.local.get("dropRunState");
+      run = data.dropRunState;
+    } catch {
+      return;
+    }
+
+    if (!run?.active || (run.channel || "").toLowerCase() !== channel) return;
+
+    const source = video.currentSrc || video.src || "player";
+    const attemptKey = channel + "|" + source;
+    if (autoplayAttemptKey === attemptKey) return;
+
+    autoplayAttemptKey = attemptKey;
+    autoplayPromise = true;
+    autoplayState = "starting";
+
+    try {
+      await video.play();
+      autoplayState = "started";
+    } catch (error) {
+      autoplayState = error?.name === "NotAllowedError" ? "blocked" : "failed";
+    } finally {
+      autoplayPromise = false;
+      reportPlayback();
+    }
   }
 
   function scanCampaigns() {
@@ -224,7 +267,11 @@
       scanAll();
     } else {
       reportPlayback();
-      playbackTimer = setInterval(reportPlayback, 5000);
+      attemptLocalPlayback();
+      playbackTimer = setInterval(() => {
+        attemptLocalPlayback();
+        reportPlayback();
+      }, 5000);
     }
   }
 
