@@ -1,8 +1,8 @@
 (() => {
   if (window.__tdaDropsScanner) return;
   window.__tdaDropsScanner = true;
-  const clean = value => (value || "").replace(/\\s+/g, " ").trim();
-  const datePattern = /(\\d{1,2}\\s+[а-яё]{3,}|[A-Z][a-z]{2},?\\s+\\d{1,2}|\\d{1,2}\\s+[A-Z][a-z]{2})/i;
+  const clean = value => (value || "").replace(/\s+/g, " ").trim();
+  const datePattern = /(\d{1,2}\s+[а-яё]{3,}|[A-Z][a-z]{2},?\s+\d{1,2}|\d{1,2}\s+[A-Z][a-z]{2})/i;
   const excluded = /^(drops и награды|инвентарь|все кампании|значок за посты в соцсетях|доступные кампании|доступные кампании drops)$/i;
 
   function scan() {
@@ -21,7 +21,7 @@
       }
       const full = clean(card.innerText || card.textContent);
       if (!full || full.length > 900) continue;
-      const lines = (card.innerText || card.textContent).split(/\\n+/).map(clean).filter(Boolean);
+      const lines = (card.innerText || card.textContent).split(/\n+/).map(clean).filter(Boolean);
       const title = lines.find(line => !datePattern.test(line) && !excluded.test(line) && line.length > 2 && line.length < 100);
       if (!title) continue;
       const img = card.querySelector("img");
