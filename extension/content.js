@@ -1,8 +1,8 @@
 (() => {
   if (window.__tdaDropsScanner) return;
   window.__tdaDropsScanner = true;
-  const clean = value => (value || "").replace(/\\s+/g, " ").trim();
-  const datePattern = /(\\d{1,2}\\s+[а-яё]{3,}|[A-Z][a-z]{2},?\\s+\\d{1,2}|\\d{1,2}\\s+[A-Z][a-z]{2})/i;
+  const clean = value => (value || "").replace(/\s+/g, " ").trim();
+  const datePattern = /(\d{1,2}\s+[а-яё]{3,}|[A-Z][a-z]{2},?\s+\d{1,2}|\d{1,2}\s+[A-Z][a-z]{2})/i;
   const excluded = /^(drops и награды|инвентарь|все кампании|значок за посты в соцсетях|доступные кампании|доступные кампании drops)$/i;
 
   function scanCampaigns() {
@@ -21,7 +21,7 @@
       }
       const full = clean(card.innerText || card.textContent);
       if (!full || full.length > 900) continue;
-      const lines = (card.innerText || card.textContent).split(/\\n+/).map(clean).filter(Boolean);
+      const lines = (card.innerText || card.textContent).split(/\n+/).map(clean).filter(Boolean);
       const title = lines.find(line => !datePattern.test(line) && !excluded.test(line) && line.length > 2 && line.length < 100);
       if (!title) continue;
       const img = card.querySelector("img");
@@ -56,7 +56,7 @@
       }
       if (!Number.isFinite(now) || !Number.isFinite(max) || max <= 0 || now < 0 || now > max) {
         const hint = clean([node.getAttribute("aria-valuetext"),node.getAttribute("aria-label"),node.textContent].filter(Boolean).join(" "));
-        const match = hint.match(/(?:^|\\D)(\\d{1,3})\\s*%/);
+        const match = hint.match(/(?:^|\D)(\d{1,3})\s*%/);
         if (!match) continue;
         now = Number(match[1]); max = 100;
       }
@@ -69,10 +69,10 @@
         if (text.length >= 18) best = card;
         if (card.querySelector("img") && text.length >= 18) { best=card; break; }
       }
-      const lines = (best?.innerText || best?.textContent || "").split(/\\n+/).map(clean).filter(Boolean);
+      const lines = (best?.innerText || best?.textContent || "").split(/\n+/).map(clean).filter(Boolean);
       const title = lines.find(line =>
         line.length > 2 && line.length < 100 &&
-        !/\\d+\\s*%/.test(line) &&
+        !/\d+\s*%/.test(line) &&
         !/progress|прогресс|watch time|время просмотра|claim|получить награду/i.test(line)
       ) || "Текущая награда";
       const key = title.toLocaleLowerCase()+"|"+percent;
@@ -112,7 +112,7 @@
   chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
     if(message?.type==="TDA_SCAN"){
       const result=scanAll();
-      sendResponse({ok:true,...result});
+      sendResponse({ok:true,...result,count:result.campaigns});
     }
     if(message?.type==="TDA_SCAN_PROGRESS"){
       const count=scanProgress();
