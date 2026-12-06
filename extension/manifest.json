@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Twitch Drops Auto Collector",
-  "version": "4.3.0",
-  "description": "Персональный каталог и очередь Twitch Drops.",
+  "version": "4.4.0",
+  "description": "Twitch Drops companion with refreshed illustrated dashboard.",
   "action": {
     "default_title": "Twitch Drops Auto Collector",
     "default_popup": "popup.html"
