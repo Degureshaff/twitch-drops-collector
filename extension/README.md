@@ -1,4 +1,4 @@
-# Twitch Drops Auto Collector 4.7.1
+# Twitch Drops Auto Collector 4.7.2
 
 Opera GX / Chromium Manifest V3.
 
