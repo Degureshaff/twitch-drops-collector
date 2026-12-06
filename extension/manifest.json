@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Twitch Drops Auto Collector",
-  "version": "4.6.0",
-  "description": "Twitch Drops companion with live progress reading from the Drops inventory page.",
+  "version": "4.7.0",
+  "description": "Finds live Drops-enabled Twitch streams and reports player and Drops progress status.",
   "action": {
     "default_title": "Twitch Drops Auto Collector",
     "default_popup": "popup.html"
@@ -19,7 +19,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://www.twitch.tv/drops/*"
+        "https://www.twitch.tv/*"
       ],
       "js": [
         "content.js"
