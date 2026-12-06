@@ -1,11 +1,11 @@
 (() => {
   if (window.__tdaDropsScanner) return;
   window.__tdaDropsScanner = true;
-  const clean = value => (value || "").replace(/\s+/g, " ").trim();
-  const datePattern = /(\d{1,2}\s+[а-яё]{3,}|[A-Z][a-z]{2},?\s+\d{1,2}|\d{1,2}\s+[A-Z][a-z]{2})/i;
+  const clean = value => (value || "").replace(/\\s+/g, " ").trim();
+  const datePattern = /(\\d{1,2}\\s+[а-яё]{3,}|[A-Z][a-z]{2},?\\s+\\d{1,2}|\\d{1,2}\\s+[A-Z][a-z]{2})/i;
   const excluded = /^(drops и награды|инвентарь|все кампании|значок за посты в соцсетях|доступные кампании|доступные кампании drops)$/i;
 
-  function scan() {
+  function scanCampaigns() {
     const nodes = [...document.querySelectorAll('[aria-expanded], [role="button"], button')];
     const found = new Map();
     for (const node of nodes) {
@@ -21,7 +21,7 @@
       }
       const full = clean(card.innerText || card.textContent);
       if (!full || full.length > 900) continue;
-      const lines = (card.innerText || card.textContent).split(/\n+/).map(clean).filter(Boolean);
+      const lines = (card.innerText || card.textContent).split(/\\n+/).map(clean).filter(Boolean);
       const title = lines.find(line => !datePattern.test(line) && !excluded.test(line) && line.length > 2 && line.length < 100);
       if (!title) continue;
       const img = card.querySelector("img");
@@ -33,18 +33,90 @@
       if (!found.has(key) || (image && !found.get(key).image)) found.set(key,item);
     }
     const campaigns = [...found.values()];
-    chrome.storage.local.set({
-      dropCampaigns: campaigns,
-      dropScanMeta: {scannedAt: Date.now(), url: location.href, count: campaigns.length}
-    });
+    if (campaigns.length || location.pathname.includes("/drops/campaigns")) {
+      chrome.storage.local.set({
+        dropCampaigns: campaigns,
+        dropScanMeta: {scannedAt: Date.now(), url: location.href, count: campaigns.length}
+      });
+    }
     return campaigns.length;
   }
+
+  function scanProgress() {
+    const selectors = '[role="progressbar"], progress, [aria-valuenow]';
+    const nodes = [...document.querySelectorAll(selectors)];
+    const found = [];
+    const seen = new Set();
+    for (const node of nodes) {
+      let now = Number(node.getAttribute("aria-valuenow"));
+      let max = Number(node.getAttribute("aria-valuemax"));
+      if (node instanceof HTMLProgressElement) {
+        now = node.value;
+        max = node.max || 1;
+      }
+      if (!Number.isFinite(now) || !Number.isFinite(max) || max <= 0 || now < 0 || now > max) {
+        const hint = clean([node.getAttribute("aria-valuetext"),node.getAttribute("aria-label"),node.textContent].filter(Boolean).join(" "));
+        const match = hint.match(/(?:^|\\D)(\\d{1,3})\\s*%/);
+        if (!match) continue;
+        now = Number(match[1]); max = 100;
+      }
+      const percent = Math.max(0,Math.min(100,Math.round(now/max*100)));
+      let card = node.parentElement;
+      let best = card;
+      for (let i=0;i<6 && card;i++,card=card.parentElement) {
+        const text = clean(card.innerText || card.textContent);
+        if (text.length > 1000) break;
+        if (text.length >= 18) best = card;
+        if (card.querySelector("img") && text.length >= 18) { best=card; break; }
+      }
+      const lines = (best?.innerText || best?.textContent || "").split(/\\n+/).map(clean).filter(Boolean);
+      const title = lines.find(line =>
+        line.length > 2 && line.length < 100 &&
+        !/\\d+\\s*%/.test(line) &&
+        !/progress|прогресс|watch time|время просмотра|claim|получить награду/i.test(line)
+      ) || "Текущая награда";
+      const key = title.toLocaleLowerCase()+"|"+percent;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      found.push({
+        title,
+        percent,
+        remainingPercent:100-percent,
+        current:now,
+        total:max,
+        label:clean(node.getAttribute("aria-valuetext") || ""),
+        source:"twitch-page",
+        url:location.href
+      });
+    }
+    chrome.storage.local.set({
+      dropProgress:{items:found,scannedAt:Date.now(),url:location.href}
+    });
+    return found.length;
+  }
+
+  function scanAll() {
+    const campaigns=scanCampaigns();
+    const progress=scanProgress();
+    return {campaigns,progress};
+  }
+
   let timer;
-  const schedule = () => { clearTimeout(timer); timer=setTimeout(scan,500); };
-  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  const schedule = () => {
+    clearTimeout(timer);
+    timer=setTimeout(scanAll,700);
+  };
+  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-valuenow","aria-valuemax","aria-valuetext","style"]});
   chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
-    if(message?.type==="TDA_SCAN"){const count=scan();sendResponse({ok:true,count});}
+    if(message?.type==="TDA_SCAN"){
+      const result=scanAll();
+      sendResponse({ok:true,...result});
+    }
+    if(message?.type==="TDA_SCAN_PROGRESS"){
+      const count=scanProgress();
+      sendResponse({ok:true,progress:count});
+    }
     return true;
   });
-  setTimeout(scan,1200);
+  setTimeout(scanAll,1400);
 })();
