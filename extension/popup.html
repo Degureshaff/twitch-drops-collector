@@ -1,35 +1,56 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twitch Drops Collector</title><link rel="stylesheet" href="style.css"></head>
-<body><main>
-  <section class="hero">
-    <div class="heroArt" aria-hidden="true">
-      <svg viewBox="0 0 440 220" role="img" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9c4dff"/><stop offset="1" stop-color="#32106f"/></linearGradient><radialGradient id="glow"><stop stop-color="#b86cff" stop-opacity=".8"/><stop offset="1" stop-color="#5a20bd" stop-opacity="0"/></radialGradient></defs>
-        <circle cx="345" cy="92" r="130" fill="url(#glow)"/>
-        <path d="M250 220 282 91 324 38 369 19 415 47 440 98 440 220Z" fill="#140d2b"/>
-        <path d="m278 104 35-56 46-19 43 22 17 48-28 34-17 87H276Z" fill="#231044" stroke="#a66aff" stroke-opacity=".6" stroke-width="2"/>
-        <path d="m310 85 26-26 37-4 24 19-15 20-30 7-30 4Z" fill="#d8b9ff"/>
-        <path d="m337 84 13-9 12 2-9 11Z" fill="#6d35e8"/><path d="m374 82 12-9 11 4-10 9Z" fill="#6d35e8"/>
-        <path d="m303 128 34-18 50 7 31 29-18 74H288Z" fill="#090815"/>
-        <path d="m293 146 55 7 33 30-12 37h-94Z" fill="#31105e"/>
-        <path d="m370 132 38-18 32 17v89h-83Z" fill="#160d2e"/>
-        <path d="m35 75 42-36 42 36v59H35Z" fill="url(#g)"/><path d="M58 61h39v31H58z" fill="#fff"/><path d="m70 92-12 14V92" fill="#fff"/><path d="M70 68v18m15-18v18" stroke="#7a35e8" stroke-width="6"/>
-        <path d="M40 171h150" stroke="#a66aff" stroke-opacity=".35"/><circle cx="207" cy="171" r="3" fill="#bb83ff"/><circle cx="227" cy="171" r="2" fill="#bb83ff"/>
-        <path d="m190 35 10-15 10 15-10 15Z" fill="#8d42ff" opacity=".7"/><path d="m238 66 7-11 7 11-7 11Z" fill="#c28cff" opacity=".6"/>
-      </svg>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twitch Drops Auto Collector</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brandMark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><path d="M8 5h27v21l-8 8h-7l-5 5v-5H8z" fill="currentColor"/><path d="M15 12h4v11h-4zm10 0h4v11h-4z" fill="#170d27"/></svg>
+      </div>
+      <div class="brandText"><h1>Drops Collector</h1><span>AUTO FARMING <b>4.5</b></span></div>
     </div>
-    <div class="topbar">
-      <div class="brand"><div class="brandIcon">▣</div><div><h1>Twitch Drops</h1><p>AUTO COLLECTOR <span>4.4</span></p></div></div>
-      <div class="connection"><i></i><span id="status">Проверка…</span></div>
-    </div>
-    <div class="welcome"><div><small>АККАУНТ TWITCH</small><strong id="account">Не подключён</strong></div><div class="actions"><button id="connect">Подключить</button><button id="disconnect" class="secondary" hidden>Отключить</button></div></div>
+    <div class="liveStatus"><i></i><span id="status">ПРОВЕРКА</span></div>
+  </header>
+
+  <section class="accountPanel">
+    <div class="accountAvatar" aria-hidden="true">T</div>
+    <div class="accountInfo"><span>TWITCH ACCOUNT</span><strong id="account">Не подключён</strong><small>Локальная авторизация</small></div>
+    <div class="accountActions"><button id="connect" class="connectBtn">Подключить</button><button id="disconnect" class="disconnectBtn" hidden>Выйти</button></div>
   </section>
-  <nav><button class="tab active" id="campaignTab">✦ Кампании</button><button class="tab" id="inventoryTab">▣ Инвентарь</button></nav>
-  <section class="catalog">
-    <div class="catalogHead"><div><h2>Доступные кампании</h2><small id="scanInfo">Открой «Все кампании» на Twitch</small></div><button id="refresh" class="secondary refresh">↻ Обновить</button></div>
+
+  <section class="overview">
+    <div class="sectionTitle"><div><span class="eyebrow">DASHBOARD</span><h2>Панель управления</h2></div><span class="versionTag">OPERA GX</span></div>
+    <div class="metricGrid">
+      <article class="metric"><div class="metricIcon violet">✦</div><div><strong id="campaignMetric">—</strong><span>Кампаний найдено</span></div></article>
+      <article class="metric"><div class="metricIcon pink">▣</div><div><strong id="queueMetric">—</strong><span>В очереди</span></div></article>
+    </div>
+    <div class="featureRow">
+      <div class="featureIcon">◈</div><div class="featureText"><strong>Автопереключение эфиров</strong><span>Функция ещё не подключена</span></div><span class="featureState">СКОРО</span>
+    </div>
+    <div class="featureRow">
+      <div class="featureIcon">✓</div><div class="featureText"><strong>Автополучение наград</strong><span>Claim пока выполняется на Twitch</span></div><span class="featureState">ВРУЧНУЮ</span>
+    </div>
+  </section>
+
+  <section class="taskPanel">
+    <div class="sectionTitle taskHeading"><div><span class="eyebrow">TASK MANAGER</span><h2>Кампании и задания</h2><small id="scanInfo">Открой «Все кампании» на Twitch</small></div><button id="refresh" class="refreshBtn" title="Обновить список">↻</button></div>
+    <nav class="tabs"><button class="tab active" id="campaignTab">Доступные кампании</button><button class="tab" id="inventoryTab">Инвентарь ↗</button></nav>
     <div id="campaignList" class="campaignList"></div>
-    <div class="startPanel"><button id="start" class="start" disabled>▶　 НАЧАТЬ СБОР</button><button id="stop" class="secondary stop" hidden>■　 ОСТАНОВИТЬ</button><p id="runStatus">Выбери кампании для сбора наград.</p></div>
-    <p class="note">Пока доступна очередь кампаний. Автоматический выбор эфира, мониторинг прогресса и Claim ещё не реализованы.</p>
+    <div class="queueFooter"><div class="queueLabel"><span class="queueDot"></span><span>ОЧЕРЕДЬ СБОРА</span></div><span id="queueSummary">Выбери кампании</span></div>
+    <button id="start" class="startBtn" disabled><span>▶</span> НАЧАТЬ АВТОСБОР <span class="btnArrow">→</span></button>
+    <button id="stop" class="stopBtn" hidden>■　ОСТАНОВИТЬ ОЧЕРЕДЬ</button>
+    <p id="runStatus" class="runStatus">Выбери кампании для добавления в очередь.</p>
   </section>
-  <footer><span>● ЛОКАЛЬНОЕ ХРАНЕНИЕ</span><span>TWITCH DROPS COMPANION</span></footer>
-</main><script src="config.js"></script><script src="popup.js"></script></body></html>
+
+  <footer><span><i></i> TWITCH DROPS COMPANION</span><span>v4.5.0</span></footer>
+</main>
+<script src="config.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
