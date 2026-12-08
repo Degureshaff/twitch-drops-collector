@@ -1,56 +1,19 @@
-# Twitch Drops Auto Collector 4.8.1
+# Twitch Drops Auto Collector 5.0.0
 
-Opera GX / Chromium Manifest V3.
+## Server Manager (Render)
 
-## Установка
+The server-side manager lives at:
 
-1. Откройте `opera://extensions`.
-2. Включите режим разработчика.
-3. Нажмите «Загрузить распакованное расширение».
-4. Выберите папку `extension` из репозитория.
+`https://twitch-drops-collector.onrender.com/manager`
 
-## Поиск подходящего эфира
+It stores campaign tasks in PostgreSQL, discovers eligible LIVE channels through Twitch Helix, checks when a selected channel goes offline, and searches for another unused Drops-enabled channel.
 
-1. Подключите Twitch через кнопку «Подключить».
-2. Откройте https://www.twitch.tv/drops/campaigns и дождитесь загрузки кампаний.
-3. Нажмите «Обновить» в расширении.
-4. Отметьте одну из кампаний.
-5. Проверьте поле «Игра / категория Twitch». Если название кампании не совпадает с названием игры, укажите точную категорию Twitch.
-6. Нажмите «Найти эфир с Drops». Расширение использует Helix Search Categories и Get Streams, оставляет только LIVE-эфиры с тегом `DropsEnabled` и открывает выбранный канал.
-7. Расширение пытается запустить HTML5-плеер прямо в локальной вкладке Opera GX. Если браузер запретит автозапуск, нажмите Play вручную. Состояние плеера считывается из этой же вкладки.
+This is server-side metadata monitoring only. It does not play streams, imitate a viewer, claim rewards, or invent Drops progress.
 
-Поиск использует официальный Twitch Helix API. Поле категории важно: название награды не всегда совпадает с названием категории игры.
+Configure Render environment variables as described in the root README. The separate Background Worker must use the same `DATABASE_URL`, `TWITCH_CLIENT_ID`, and `TWITCH_CLIENT_SECRET`.
 
-## Полоска прогресса
+The older local extension remains available for reading the Twitch page DOM and displaying client-side status. It is not the server playback engine.
 
-1. Откройте https://www.twitch.tv/drops/inventory.
-2. Дождитесь загрузки наград.
-3. Нажмите «Обновить» рядом с полосой прогресса.
-4. Процент отображается только при наличии доступного индикатора, который Twitch уже показал на странице.
+## Safety and credentials
 
-Полоса не является локальным таймером. Только Twitch подтверждает фактическое начисление времени.
-
-## Что автоматизировано
-
-- Поиск Twitch-категории через Helix API.
-- Поиск LIVE-эфиров с официальным тегом `DropsEnabled`.
-- Открытие найденного канала в локальной вкладке Opera GX.
-- Попытка запустить HTML5-плеер локально без изменения настройки звука.
-- Отслеживание состояния видеоплеера.
-- Автоматическая проверка LIVE-статуса текущего канала.
-- Автопереключение на другой ещё не использованный Drops-enabled эфир в той же игровой категории, если текущий канал завершил трансляцию/стал offline.
-- Повторный поиск примерно раз в минуту, если замены пока нет.
-- Чтение видимого прогресса Drops.
-
-## Что остаётся вручную / не реализовано
-
-- Нажатие Play после открытия канала.
-- Проверка фактического начисления времени через интерфейс Twitch.
-- Нажатие Claim.
-- Автоматический переход по очереди после завершения награды.
-
-Twitch позволяет начислять прогресс только на одном канале/кампании одновременно. VOD, повторы и клипы не засчитываются. Не включайте несколько встроенных плееров для искусственного увеличения просмотров.
-
-## Безопасность
-
-OAuth-токены и данные пользователя хранятся в локальном хранилище расширения. Helix-запросы выполняются из расширения на компьютере пользователя. Сам эфир воспроизводится в обычной вкладке Twitch и не передаётся через сервер проекта. Для просмотра браузер должен быть авторизован на Twitch под тем же аккаунтом. Не публикуйте cookies, пароли, Client Secret, access token или refresh token. Сервер Render не участвует в поиске эфиров.
+Never commit Twitch Client Secret, access tokens, refresh tokens, passwords, or cookies. Protect the manager with a strong `TDA_API_KEY`. The manager UI keeps that key only in the current browser tab's session storage.
