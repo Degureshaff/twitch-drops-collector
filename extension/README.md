@@ -1,4 +1,4 @@
-# Twitch Drops Auto Collector 5.0.0
+# Twitch Drops Auto Collector 5.1.0
 
 ## Server Manager (Render)
 
@@ -17,3 +17,10 @@ The older local extension remains available for reading the Twitch page DOM and 
 ## Safety and credentials
 
 Never commit Twitch Client Secret, access tokens, refresh tokens, passwords, or cookies. Protect the manager with a strong `TDA_API_KEY`. The manager UI keeps that key only in the current browser tab's session storage.
+
+
+## Список кампаний и прогресс из аккаунта Twitch
+
+Серверная панель /manager может отдельно авторизовать Twitch-аккаунт через Device Code Flow. После подключения сервер читает ViewerDropsDashboard (доступные кампании) и Inventory (кампании с накопленным прогрессом) через Twitch GraphQL. Токены шифруются в PostgreSQL; Worker обновляет список автоматически. Для этого настрой TDA_TOKEN_ENCRYPTION_KEY в Render. Подробности — в корневом README.
+
+Это внутренние Twitch GraphQL operations, не стабильный публичный Helix API; Twitch может изменить persisted query hashes или схему ответа.
