@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id);
 let apiKey = "";
+let devicePollTimer = null;
+let devicePollBusy = false;
 
 function show(message, type) {
   const el = $("message");
@@ -33,11 +35,107 @@ function time(value) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
 }
 
+function renderDrops(data) {
+  const connected = Boolean(data?.connected);
+  $("twitchAccountState").textContent = connected
+    ? "ПОДКЛЮЧЁН: " + (data.account?.displayName || data.account?.login)
+    : "НЕ ПОДКЛЮЧЁН";
+  $("linkTwitch").textContent = connected ? "Переподключить Twitch" : "Подключить Twitch к Render";
+  $("unlinkTwitch").disabled = !connected;
+  $("syncDrops").disabled = !connected;
+
+  const snapshot = data?.snapshot;
+  $("dropsUpdated").textContent = snapshot?.syncedAt
+    ? "Синхронизировано: " + time(snapshot.syncedAt) + " · Кампаний: " + snapshot.campaignCount +
+      " · С прогрессом: " + snapshot.inProgressCount
+    : "Список ещё не загружался.";
+
+  const root = $("dropsList");
+  root.replaceChildren();
+
+  if (!connected) {
+    root.textContent = "Подключи Twitch к серверу, чтобы автоматически получить кампании и награды.";
+    return;
+  }
+  if (!snapshot) {
+    root.textContent = data.syncError?.message || "Пока нет сохранённого списка. Нажми «Обновить список».";
+    return;
+  }
+  if (!snapshot.campaigns?.length) {
+    root.textContent = "Twitch вернул пустой список доступных кампаний для этого аккаунта.";
+    return;
+  }
+
+  for (const campaign of snapshot.campaigns) {
+    const card = document.createElement("div");
+    card.className = "task";
+    const heading = document.createElement("div");
+    heading.className = "row";
+    const name = document.createElement("strong");
+    name.textContent = campaign.name + " · " + (campaign.game?.name || "Игра не указана");
+    const status = document.createElement("span");
+    status.className = "pill";
+    status.textContent = campaign.status + (campaign.inProgress ? " · ПРОГРЕСС ЕСТЬ" : "");
+    heading.append(name, status);
+
+    const dates = document.createElement("p");
+    dates.className = "muted";
+    dates.textContent = "Начало: " + time(campaign.startAt) + " · Окончание: " + time(campaign.endAt);
+    card.append(heading, dates);
+
+    const rewards = document.createElement("div");
+    rewards.className = "muted";
+    if (!campaign.rewards?.length) {
+      rewards.textContent = "Награды не вернулись в данных этой кампании.";
+    } else {
+      for (const reward of campaign.rewards) {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.style.marginTop = "7px";
+        const rewardName = document.createElement("span");
+        rewardName.textContent = reward.name;
+        row.append(rewardName);
+
+        if (reward.currentMinutes !== null && reward.requiredMinutes !== null) {
+          const progress = document.createElement("span");
+          progress.className = "pill";
+          progress.textContent = reward.currentMinutes + " / " + reward.requiredMinutes + " мин";
+          row.append(progress);
+        } else if (reward.claimable) {
+          const ready = document.createElement("span");
+          ready.className = "pill good";
+          ready.textContent = "Доступна";
+          row.append(ready);
+        } else if (reward.claimed) {
+          const claimed = document.createElement("span");
+          claimed.className = "pill good";
+          claimed.textContent = "Получена";
+          row.append(claimed);
+        }
+        rewards.append(row);
+      }
+    }
+    card.append(rewards);
+
+    if (campaign.accountLinkUrl) {
+      const link = document.createElement("a");
+      link.href = campaign.accountLinkUrl;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Связать игровой аккаунт";
+      link.className = "muted";
+      card.append(link);
+    }
+    root.append(card);
+  }
+}
+
 async function load() {
   if (!apiKey) return show("Сначала введи TDA_API_KEY из Render.", "warn");
-  const [status, taskData] = await Promise.all([
+  const [status, taskData, dropsData] = await Promise.all([
     api("/api/manage/status"),
-    api("/api/manage/tasks")
+    api("/api/manage/tasks"),
+    api("/api/manage/twitch/drops")
   ]);
   const workerState = status.worker.status;
   $("serverInfo").textContent = "Хранилище: " + status.storage;
@@ -46,9 +144,10 @@ async function load() {
     (status.twitchConfigured ? "настроен" : "не настроен") + "</b><br>" +
     "Worker: <b class='" + (workerState === "ok" ? "good" : "warn") + "'>" + workerState +
     "</b><br>Последний сигнал: " + time(status.worker.heartbeat?.at) +
-    "<br>Мониторинг каналов: " + (status.capabilities.liveStatusMonitoring ? "доступен" : "недоступен") +
-    "<br>Воспроизведение и Claim: не выполняются сервером";
+    "<br>Синхронизация Drops: " + (status.twitchAccount?.connected ? "подключена" : "не подключена") +
+    "<br>Воспроизведение и Claim автоматически не выполняются";
   renderTasks(taskData.tasks || []);
+  renderDrops(dropsData);
 }
 
 function renderTasks(tasks) {
@@ -90,27 +189,64 @@ function renderTasks(tasks) {
     start.textContent = "Запустить мониторинг";
     start.disabled = !!task.active;
     start.onclick = async () => {
-      try { await api("/api/manage/tasks/" + encodeURIComponent(task.id) + "/start", { method: "POST", body: "{}" }); await load(); }
-      catch (e) { show(e.message, "error"); }
+      try {
+        await api("/api/manage/tasks/" + encodeURIComponent(task.id) + "/start", { method: "POST", body: "{}" });
+        await load();
+      } catch (e) { show(e.message, "error"); }
     };
     const stop = document.createElement("button");
     stop.className = "secondary";
     stop.textContent = "Остановить";
     stop.disabled = !task.active;
     stop.onclick = async () => {
-      try { await api("/api/manage/tasks/" + encodeURIComponent(task.id) + "/stop", { method: "POST", body: "{}" }); await load(); }
-      catch (e) { show(e.message, "error"); }
+      try {
+        await api("/api/manage/tasks/" + encodeURIComponent(task.id) + "/stop", { method: "POST", body: "{}" });
+        await load();
+      } catch (e) { show(e.message, "error"); }
     };
     const remove = document.createElement("button");
     remove.className = "danger";
     remove.textContent = "Удалить";
     remove.onclick = async () => {
-      try { await api("/api/manage/tasks/" + encodeURIComponent(task.id), { method: "DELETE" }); await load(); }
-      catch (e) { show(e.message, "error"); }
+      try {
+        await api("/api/manage/tasks/" + encodeURIComponent(task.id), { method: "DELETE" });
+        await load();
+      } catch (e) { show(e.message, "error"); }
     };
     actions.append(start, stop, remove);
     card.append(heading, detail, meta, actions);
     root.append(card);
+  }
+}
+
+async function pollDeviceAuthorization() {
+  if (devicePollBusy || !apiKey) return;
+  devicePollBusy = true;
+  try {
+    const result = await api("/api/manage/twitch/device/poll", { method: "POST", body: "{}" });
+    if (result.status === "pending") {
+      $("deviceStatus").textContent = "Ожидаю подтверждения в Twitch…";
+      return;
+    }
+
+    clearInterval(devicePollTimer);
+    devicePollTimer = null;
+    if (result.status === "connected") {
+      $("deviceStatus").textContent = "Аккаунт " + result.account.displayName + " подключён к Render.";
+      $("deviceFlow").hidden = true;
+      await load();
+      show("Twitch-аккаунт подключён. Загружаю кампании и прогресс.", "good");
+    } else {
+      $("deviceStatus").textContent = result.status === "expired" ? "Код авторизации истёк." : "Авторизация отменена.";
+      show($("deviceStatus").textContent, "warn");
+    }
+  } catch (error) {
+    clearInterval(devicePollTimer);
+    devicePollTimer = null;
+    $("deviceStatus").textContent = error.message;
+    show(error.message, "error");
+  } finally {
+    devicePollBusy = false;
   }
 }
 
@@ -137,17 +273,51 @@ $("disconnect").onclick = () => {
 
 $("refresh").onclick = () => load().then(() => show("Данные обновлены.", "good")).catch(e => show(e.message, "error"));
 
-$("add").onclick = async () => {
+$("linkTwitch").onclick = async () => {
   try {
-    if (!apiKey) throw new Error("Сначала подключи сервер.");
-    const campaign = $("campaign").value.trim();
-    const game = $("game").value.trim();
-    await api("/api/manage/tasks", { method: "POST", body: JSON.stringify({ campaign, game }) });
-    $("campaign").value = "";
+    if (!apiKey) throw new Error("Сначала подключи серверный менеджер через TDA_API_KEY.");
+    const result = await api("/api/manage/twitch/device/start", { method: "POST", body: "{}" });
+    $("deviceFlow").hidden = false;
+    $("deviceCode").textContent = result.userCode;
+    $("deviceLink").href = result.verificationUri;
+    $("deviceStatus").textContent = "Код действует около " + Math.ceil(result.expiresIn / 60) + " минут. Подтверди его на Twitch.";
+    window.open(result.verificationUri, "_blank", "noopener");
+    clearInterval(devicePollTimer);
+    devicePollTimer = setInterval(pollDeviceAuthorization, Math.max(5000, result.interval * 1000));
+    show("Код авторизации создан. Подтверди вход в Twitch.", "good");
+  } catch (error) { show(error.message, "error"); }
+};
+
+$("copyDeviceCode").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("deviceCode").textContent);
+    show("Код скопирован.", "good");
+  } catch {
+    show("Не удалось скопировать код. Выдели его и скопируй вручную.", "warn");
+  }
+};
+
+$("unlinkTwitch").onclick = async () => {
+  try {
+    await api("/api/manage/twitch/account", { method: "DELETE" });
+    clearInterval(devicePollTimer);
     await load();
-    show("Задача добавлена в серверную очередь. Нажми «Запустить мониторинг».", "good");
+    show("Twitch отключён от Render. Сохранённые OAuth-токены удалены.", "good");
+  } catch (error) { show(error.message, "error"); }
+};
+
+$("syncDrops").onclick = async () => {
+  try {
+    $("syncDrops").disabled = true;
+    $("syncDrops").textContent = "Синхронизация…";
+    const result = await api("/api/manage/twitch/drops/sync", { method: "POST", body: "{}" });
+    renderDrops({ connected: true, account: result.snapshot.account, snapshot: result.snapshot });
+    show("Кампании и прогресс обновлены из Twitch.", "good");
   } catch (error) {
     show(error.message, "error");
+  } finally {
+    $("syncDrops").textContent = "Обновить список";
+    $("syncDrops").disabled = $("twitchAccountState").textContent.startsWith("НЕ ПОДКЛЮЧЁН");
   }
 };
 
