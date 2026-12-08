@@ -234,8 +234,10 @@ async function pollDeviceAuthorization() {
     if (result.status === "connected") {
       $("deviceStatus").textContent = "Аккаунт " + result.account.displayName + " подключён к Render.";
       $("deviceFlow").hidden = true;
+      show("Twitch подключён. Получаю список кампаний и инвентарь…", "good");
+      await api("/api/manage/twitch/drops/sync", { method: "POST", body: "{}" });
       await load();
-      show("Twitch-аккаунт подключён. Загружаю кампании и прогресс.", "good");
+      show("Twitch-аккаунт подключён. Кампании и прогресс загружены.", "good");
     } else {
       $("deviceStatus").textContent = result.status === "expired" ? "Код авторизации истёк." : "Авторизация отменена.";
       show($("deviceStatus").textContent, "warn");
