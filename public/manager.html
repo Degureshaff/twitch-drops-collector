@@ -18,12 +18,24 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cdbbda;font-size:12px}
 </style>
 </head>
 <body><main>
-<div class="top"><div><h1>Twitch Drops · Server Manager</h1><div class="muted">Управление очередью и поиск LIVE-каналов на Render</div></div><span class="pill">SERVER v5.0.0</span></div>
+<div class="top"><div><h1>Twitch Drops · Server Manager</h1><div class="muted">Управление очередью и поиск LIVE-каналов на Render</div></div><span class="pill">SERVER v5.1.0</span></div>
 <section class="panel">
  <div class="row"><strong>Подключение к серверу</strong><span id="connection" class="pill">НЕ ПРОВЕРЕНО</span></div>
  <label for="apiKey">Ключ менеджера (TDA_API_KEY из Render)</label>
  <input id="apiKey" type="password" autocomplete="off" placeholder="Вставь ключ из Environment Variables Render">
  <div class="row" style="margin-top:12px"><button id="connect">Подключить</button><button id="disconnect" class="secondary">Очистить ключ</button><span id="serverInfo" class="muted"></span></div>
+</section>
+<section class="panel">
+ <div class="row" style="justify-content:space-between"><strong>Список Drops твоего Twitch-аккаунта</strong><span id="twitchAccountState" class="pill">НЕ ПОДКЛЮЧЁН</span></div>
+ <p class="muted">Кампании, награды и прогресс загружаются с Twitch через авторизованные ViewerDropsDashboard и Inventory.</p>
+ <div class="row"><button id="linkTwitch">Подключить Twitch к Render</button><button id="unlinkTwitch" class="secondary" disabled>Отключить</button><button id="syncDrops" class="secondary" disabled>Обновить список</button></div>
+ <div id="deviceFlow" hidden style="margin-top:14px">
+  <div class="muted">Открой Twitch и введи код авторизации:</div>
+  <div class="row" style="margin-top:8px"><strong id="deviceCode" style="font-size:24px;letter-spacing:3px"></strong><button id="copyDeviceCode" class="secondary">Копировать код</button><a id="deviceLink" href="https://www.twitch.tv/activate" target="_blank" rel="noopener" class="pill">Открыть Twitch</a></div>
+  <div id="deviceStatus" class="muted" style="margin-top:8px">Ожидаю подтверждения…</div>
+ </div>
+ <div id="dropsUpdated" class="muted" style="margin-top:12px">Список ещё не загружался.</div>
+ <div id="dropsList" style="margin-top:12px" class="muted">Подключи Twitch, чтобы загрузить кампании и награды.</div>
 </section>
 <section class="panel">
  <strong>Добавить кампанию в серверную очередь</strong>
