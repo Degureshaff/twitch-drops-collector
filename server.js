@@ -4,13 +4,14 @@ const path = require("node:path");
 const store = require("./lib/store");
 const manager = require("./lib/manager");
 const twitch = require("./lib/twitch");
+const twitchUser = require("./lib/twitch-user");
 
 const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-const VERSION = "5.0.0";
+const VERSION = "5.1.0";
 const API_KEY = process.env.TDA_API_KEY || "";
 
 function safeEqual(a, b) {
@@ -35,10 +36,10 @@ app.get("/", (_req, res) => {
   res.json({
     name: "Twitch Drops Auto Collector",
     version: VERSION,
-    mode: "server-side stream monitoring",
+    mode: "server-side drops dashboard sync",
     status: "online",
     playback: "not provided",
-    note: "This service monitors public LIVE stream metadata; it does not play streams or claim Drops."
+    note: "Reads the authenticated viewer's Twitch Drops dashboard and inventory."
   });
 });
 
@@ -53,31 +54,75 @@ app.get("/api/health", async (_req, res) => {
     version: VERSION,
     storage: store.storageMode(),
     twitchConfigured: twitch.isConfigured(),
+    twitchViewerAuthConfigured: twitchUser.configured(),
     workerHeartbeat: heartbeat,
-    mode: "metadata-monitor-only"
+    mode: "server-side-drops-dashboard"
   });
 });
 
 app.get("/api/manage/status", requireApiKey, async (_req, res) => {
   const heartbeat = await store.getMeta("workerHeartbeat");
   const heartbeatAt = heartbeat?.at ? Date.parse(heartbeat.at) : 0;
+  const twitchAccount = await twitchUser.accountStatus();
   res.json({
     version: VERSION,
     storage: store.storageMode(),
     twitchConfigured: twitch.isConfigured(),
+    twitchViewerAuthConfigured: twitchUser.configured(),
+    twitchAccount,
     worker: {
       status: heartbeatAt && Date.now() - heartbeatAt < 180000 ? heartbeat.status : "not-running-or-stale",
       heartbeat
     },
     capabilities: {
+      campaignDashboard: true,
+      viewerInventory: true,
+      userProgress: true,
       streamDiscovery: true,
       liveStatusMonitoring: true,
       findNextEligibleChannel: true,
       streamPlayback: false,
-      dropsProgressApi: false,
       claimRewards: false
     }
   });
+});
+
+app.post("/api/manage/twitch/device/start", requireApiKey, async (_req, res) => {
+  try {
+    res.json(await twitchUser.startDeviceAuth());
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.post("/api/manage/twitch/device/poll", requireApiKey, async (_req, res) => {
+  try {
+    res.json(await twitchUser.pollDeviceAuth());
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.get("/api/manage/twitch/account", requireApiKey, async (_req, res) => {
+  res.json(await twitchUser.accountStatus());
+});
+
+app.delete("/api/manage/twitch/account", requireApiKey, async (_req, res) => {
+  await twitchUser.disconnect();
+  res.json({ ok: true });
+});
+
+app.get("/api/manage/twitch/drops", requireApiKey, async (_req, res) => {
+  res.json(await twitchUser.dropsStatus());
+});
+
+app.post("/api/manage/twitch/drops/sync", requireApiKey, async (_req, res) => {
+  try {
+    const snapshot = await twitchUser.syncDrops(true);
+    res.json({ ok: true, snapshot });
+  } catch (error) {
+    res.status(502).json({ error: error.message });
+  }
 });
 
 app.get("/api/manage/tasks", requireApiKey, async (_req, res) => {
