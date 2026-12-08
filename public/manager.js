@@ -115,10 +115,11 @@ function createCampaignItem(campaign) {
     renderSelectedCampaign();
   });
 
-  if (campaign.imageUrl) {
+  const coverUrl = campaign.game?.imageUrl || campaign.imageUrl;
+  if (coverUrl) {
     const image = document.createElement("img");
     image.className = "campaign-cover";
-    image.src = campaign.imageUrl;
+    image.src = coverUrl;
     image.alt = "";
     image.loading = "lazy";
     item.append(image);
@@ -285,7 +286,8 @@ function renderSelectedCampaign() {
   dates.textContent = dateRange(campaign);
   const game = document.createElement("div");
   game.className = "details-game";
-  game.textContent = (campaign.game?.name || "Игра не указана") + " · " + statusLabel(campaign);
+  const linkState = campaign.eligible === true ? " · АККАУНТ СВЯЗАН" : campaign.eligible === false ? " · НУЖНО СВЯЗАТЬ ИГРУ" : "";
+  game.textContent = (campaign.game?.name || "Игра не указана") + " · " + statusLabel(campaign) + linkState;
   headingCopy.append(title, dates, game);
 
   const actions = document.createElement("div");
