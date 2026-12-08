@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twitch Drops Server Manager</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif;background:#0d0915;color:#f5efff}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:radial-gradient(circle at 20% 0,#28133b 0,transparent 34%),#0d0915}
+main{max-width:920px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:26px;margin:0 0 6px}.muted{color:#aa9dbb;font-size:13px}.panel{background:#171021;border:1px solid #332342;border-radius:16px;padding:18px;margin-top:16px}
+label{display:block;font-size:12px;color:#c5b5d6;margin:12px 0 6px}input{width:100%;background:#0e0a15;color:#fff;border:1px solid #463454;border-radius:9px;padding:12px;font-size:14px}
+button{border:0;border-radius:9px;padding:11px 14px;background:#9147ff;color:white;font-weight:700;cursor:pointer}button.secondary{background:#352443}button.danger{background:#813849}button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.task{padding:14px 0;border-top:1px solid #32243c}.task:first-child{border-top:0}
+.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#332445;color:#d9c4ff}.good{color:#8be3b4}.warn{color:#ffcc7b}.error{color:#ff9aab}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cdbbda;font-size:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>Twitch Drops · Server Manager</h1><div class="muted">Управление очередью и поиск LIVE-каналов на Render</div></div><span class="pill">SERVER v5.0.0</span></div>
+<section class="panel">
+ <div class="row"><strong>Подключение к серверу</strong><span id="connection" class="pill">НЕ ПРОВЕРЕНО</span></div>
+ <label for="apiKey">Ключ менеджера (TDA_API_KEY из Render)</label>
+ <input id="apiKey" type="password" autocomplete="off" placeholder="Вставь ключ из Environment Variables Render">
+ <div class="row" style="margin-top:12px"><button id="connect">Подключить</button><button id="disconnect" class="secondary">Очистить ключ</button><span id="serverInfo" class="muted"></span></div>
+</section>
+<section class="panel">
+ <strong>Добавить кампанию в серверную очередь</strong>
+ <div class="grid">
+  <div><label for="campaign">Название кампании / награды</label><input id="campaign" maxlength="160" placeholder="Например, Twitch Drops campaign"></div>
+  <div><label for="game">Игра / категория Twitch</label><input id="game" maxlength="120" placeholder="Например, Apex Legends"></div>
+ </div>
+ <div class="row" style="margin-top:14px"><button id="add">Добавить задачу</button><span class="muted">Категория будет проверена через Twitch Helix.</span></div>
+</section>
+<section class="panel">
+ <div class="row" style="justify-content:space-between"><strong>Состояние сервера</strong><button id="refresh" class="secondary">Обновить</button></div>
+ <div id="status" class="muted" style="margin-top:10px">Подключи менеджер, чтобы увидеть состояние.</div>
+</section>
+<section class="panel">
+ <div class="row" style="justify-content:space-between"><strong>Очередь задач</strong><span id="taskCount" class="pill">0</span></div>
+ <div id="tasks" style="margin-top:12px" class="muted">Нет данных</div>
+</section>
+<section class="panel">
+ <strong>Границы автоматизации</strong>
+ <p class="muted">Сервер может искать Drops-enabled LIVE-каналы, проверять их статус и находить следующий канал после завершения текущего. Он не воспроизводит эфир, не имитирует зрителя, не получает и не забирает Drops за пользователя. Фактический прогресс и Claim контролирует Twitch.</p>
+</section>
+<div id="message" class="muted" role="status" style="margin-top:14px"></div>
+</main><script src="/manager.js"></script></body></html>
