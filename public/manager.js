@@ -47,7 +47,8 @@ function renderDrops(data) {
   const snapshot = data?.snapshot;
   $("dropsUpdated").textContent = snapshot?.syncedAt
     ? "Синхронизировано: " + time(snapshot.syncedAt) + " · Кампаний: " + snapshot.campaignCount +
-      " · С прогрессом: " + snapshot.inProgressCount
+      " · С прогрессом: " + snapshot.inProgressCount +
+      (snapshot.campaignDetailsError ? " · детали наград: не получены" : "")
     : "Список ещё не загружался.";
 
   const root = $("dropsList");
@@ -69,6 +70,17 @@ function renderDrops(data) {
   for (const campaign of snapshot.campaigns) {
     const card = document.createElement("div");
     card.className = "task";
+    if (campaign.imageUrl) {
+      const image = document.createElement("img");
+      image.src = campaign.imageUrl;
+      image.alt = "";
+      image.width = 48;
+      image.height = 48;
+      image.loading = "lazy";
+      image.style.objectFit = "cover";
+      image.style.borderRadius = "8px";
+      card.append(image);
+    }
     const heading = document.createElement("div");
     heading.className = "row";
     const name = document.createElement("strong");
@@ -92,8 +104,19 @@ function renderDrops(data) {
         const row = document.createElement("div");
         row.className = "row";
         row.style.marginTop = "7px";
+        if (reward.imageUrl) {
+          const rewardImage = document.createElement("img");
+          rewardImage.src = reward.imageUrl;
+          rewardImage.alt = "";
+          rewardImage.width = 32;
+          rewardImage.height = 32;
+          rewardImage.loading = "lazy";
+          rewardImage.style.objectFit = "contain";
+          row.append(rewardImage);
+        }
         const rewardName = document.createElement("span");
-        rewardName.textContent = reward.name;
+        const kindLabel = reward.kind === "TIME_BASED" ? "Просмотр" : reward.kind === "EVENT_BASED" ? "Событие" : "Ручная";
+        rewardName.textContent = reward.name + " · " + kindLabel;
         row.append(rewardName);
 
         if (reward.currentMinutes !== null && reward.requiredMinutes !== null) {
@@ -117,6 +140,15 @@ function renderDrops(data) {
     }
     card.append(rewards);
 
+    if (campaign.detailsUrl) {
+      const details = document.createElement("a");
+      details.href = campaign.detailsUrl;
+      details.target = "_blank";
+      details.rel = "noopener";
+      details.textContent = "Подробности кампании";
+      details.className = "muted";
+      card.append(details);
+    }
     if (campaign.accountLinkUrl) {
       const link = document.createElement("a");
       link.href = campaign.accountLinkUrl;
