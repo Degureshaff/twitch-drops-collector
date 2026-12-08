@@ -3,59 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Twitch Drops Server Manager</title>
+<title>Twitch Drops Collector</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif;background:#0d0915;color:#f5efff}
-*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:radial-gradient(circle at 20% 0,#28133b 0,transparent 34%),#0d0915}
-main{max-width:920px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-h1{font-size:26px;margin:0 0 6px}.muted{color:#aa9dbb;font-size:13px}.panel{background:#171021;border:1px solid #332342;border-radius:16px;padding:18px;margin-top:16px}
-label{display:block;font-size:12px;color:#c5b5d6;margin:12px 0 6px}input{width:100%;background:#0e0a15;color:#fff;border:1px solid #463454;border-radius:9px;padding:12px;font-size:14px}
-button{border:0;border-radius:9px;padding:11px 14px;background:#9147ff;color:white;font-weight:700;cursor:pointer}button.secondary{background:#352443}button.danger{background:#813849}button:disabled{opacity:.5;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.task{padding:14px 0;border-top:1px solid #32243c}.task:first-child{border-top:0}
-.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#332445;color:#d9c4ff}.good{color:#8be3b4}.warn{color:#ffcc7b}.error{color:#ff9aab}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cdbbda;font-size:12px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}}
+:root{color-scheme:dark;--bg:#080f20;--panel:#0d172b;--panel2:#14254a;--panel3:#1b3261;--line:#203450;--text:#f2f6ff;--muted:#91a2bd;--blue:#2698f4;--blue2:#087ddd;--green:#45d39a;--amber:#ffc66d;--red:#ff8795}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+a{color:#80c8ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.app{min-height:100vh;display:grid;grid-template-columns:328px minmax(0,1fr);background:var(--bg)}
+.sidebar{height:100vh;min-height:560px;display:flex;flex-direction:column;background:#091326;border-right:1px solid var(--line);overflow:hidden}
+.sidebar-head{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.045)}
+.sidebar-head h1{margin:0;font-size:17px;font-weight:750;letter-spacing:.1px}
+.count{min-width:27px;height:24px;padding:0 8px;border-radius:6px;background:#1c3158;color:#a8caff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.sidebar-tools{padding:10px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid rgba(255,255,255,.045)}
+.search{width:100%;height:34px;padding:0 11px;background:#0e1b31;color:var(--text);border:1px solid #20324d;border-radius:7px;outline:none}
+.search:focus,input:focus{border-color:#358ee8}
+.icon-button{width:34px;height:34px;border-radius:7px;background:#122544;color:#b7d5ff;font-size:17px}
+.campaign-list{flex:1;overflow:auto;padding:0 0 8px}
+.campaign-item{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;min-height:88px;text-align:left;color:var(--text);background:transparent;border-bottom:1px solid rgba(255,255,255,.025)}
+.campaign-item:hover{background:#10203a}
+.campaign-item.selected{background:#1c3970;box-shadow:inset 3px 0 #2da5ff}
+.campaign-cover{width:52px;height:64px;object-fit:cover;border-radius:4px;background:#152744;display:flex;align-items:center;justify-content:center;color:#91a4c2;font-size:18px;overflow:hidden}
+.campaign-copy{min-width:0}
+.campaign-name{display:block;font-weight:700;font-size:13px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.campaign-meta{display:block;margin-top:6px;font-size:12px;color:#8ea2c1}
+.sidebar-foot{padding:10px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:6px}
+.main{min-width:0;min-height:100vh;display:flex;flex-direction:column}
+.connection{padding:10px 22px;background:#0b1529;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.connection-left,.connection-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.connection-title{font-weight:700;font-size:12px}
+.connection-input{height:31px;width:210px;padding:0 9px;background:#0e1b31;color:var(--text);border:1px solid #20324d;border-radius:6px;outline:none;font-size:12px}
+.btn{height:32px;padding:0 12px;border-radius:6px;background:#1a3d70;color:#d9eaff;font-size:12px;font-weight:700}
+.btn:hover{filter:brightness(1.15)}
+.btn.primary{background:#087fce;color:#fff}
+.btn.subtle{background:#13243e;color:#c5d6ee}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#65748a;margin-right:5px}
+.status-dot.online{background:var(--green);box-shadow:0 0 8px #45d39a80}
+.status-label{font-size:11px;color:var(--muted)}
+.device-flow{padding:10px 22px;background:#10203a;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.device-code{font-size:19px;font-weight:800;letter-spacing:3px;color:#fff}
+.device-status{font-size:12px;color:var(--muted)}
+.workspace{padding:0 28px 28px;min-width:0;flex:1}
+.top-tabs{height:64px;display:flex;align-items:stretch;gap:24px;border-bottom:1px solid var(--line)}
+.tab{position:relative;padding:0 2px;background:transparent;color:#aabbd4;font-weight:600;font-size:14px}
+.tab.active{color:#53aaff}
+.tab.active:after{content:"";height:3px;position:absolute;bottom:0;left:0;right:0;border-radius:3px 3px 0 0;background:#2498f5}
+.sync-info{margin-left:auto;align-self:center;color:var(--muted);font-size:11px}
+.details-wrap{padding-top:18px}
+.details-card{max-width:100%;border-radius:8px;background:#14264d;border:1px solid #1d3765;overflow:hidden}
+.details-head{padding:18px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.details-title{font-size:16px;font-weight:750;margin:0 0 4px}
+.details-dates{font-size:11px;color:#9cb0ce}
+.details-game{font-size:11px;color:#9cb0ce;margin-top:5px}
+.join-actions{display:flex;gap:8px;flex-wrap:wrap}
+.join-actions .btn{height:34px;min-width:105px}
+.rewards-area{padding:8px 18px 20px}
+.reward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:14px 12px}
+.reward-card{min-width:0;text-align:center;padding:0 4px 7px}
+.reward-art-wrap{height:84px;display:flex;align-items:center;justify-content:center;margin:0 auto 7px}
+.reward-art{width:82px;height:82px;object-fit:contain;border:1px solid #294472;border-radius:12px;background:#1a315d;padding:7px}
+.reward-art-placeholder{width:82px;height:82px;border:1px solid #294472;border-radius:12px;background:#1a315d;display:flex;align-items:center;justify-content:center;color:#a9bfdf;font-size:24px}
+.reward-name{font-size:12px;line-height:1.25;min-height:31px;color:#f4f7ff;overflow-wrap:anywhere}
+.reward-time{font-size:11px;color:#91a5c2;margin-top:4px}
+.reward-progress{height:4px;border-radius:4px;background:#0b1935;margin:7px 3px 0;overflow:hidden}
+.reward-progress>span{display:block;height:100%;background:#39b2ff;border-radius:4px}
+.reward-state{font-size:10px;margin-top:5px;color:var(--muted)}
+.reward-state.ready{color:var(--green)}.reward-state.claimed{color:#a8b2c5}
+.more-row{display:flex;justify-content:center;margin-top:12px}
+.more-row .btn{background:#1b3564}
+.empty{padding:44px 18px;text-align:center;color:var(--muted);background:#101e38;border:1px dashed #2b4065;border-radius:9px}
+.empty strong{display:block;color:#d9e8ff;margin-bottom:5px}
+.list-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px 12px;color:var(--muted);font-size:12px}
+.message{padding:10px 22px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);min-height:35px}
+.task-mini{max-width:100%;background:#0d1c34;border:1px solid #203a60;border-radius:8px;padding:12px;margin-top:14px}
+.task-mini-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.task-mini-list{margin-top:7px;color:var(--muted);font-size:12px}
+.account-link{display:inline-block;margin-top:12px;font-size:12px}
+.hidden{display:none!important}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr}
+ .sidebar{height:auto;min-height:0;max-height:350px;border-right:0;border-bottom:1px solid var(--line)}
+ .campaign-list{max-height:220px}
+ .main{min-height:600px}
+ .workspace{padding:0 14px 18px}
+ .connection{padding:10px 14px}
+ .details-head{padding:15px;flex-direction:column}
+ .rewards-area{padding:8px 10px 16px}
+ .sync-info{display:none}
+}
 </style>
 </head>
-<body><main>
-<div class="top"><div><h1>Twitch Drops · Server Manager</h1><div class="muted">Управление очередью и поиск LIVE-каналов на Render</div></div><span class="pill">SERVER v5.1.0</span></div>
-<section class="panel">
- <div class="row"><strong>Подключение к серверу</strong><span id="connection" class="pill">НЕ ПРОВЕРЕНО</span></div>
- <label for="apiKey">Ключ менеджера (TDA_API_KEY из Render)</label>
- <input id="apiKey" type="password" autocomplete="off" placeholder="Вставь ключ из Environment Variables Render">
- <div class="row" style="margin-top:12px"><button id="connect">Подключить</button><button id="disconnect" class="secondary">Очистить ключ</button><span id="serverInfo" class="muted"></span></div>
-</section>
-<section class="panel">
- <div class="row" style="justify-content:space-between"><strong>Список Drops твоего Twitch-аккаунта</strong><span id="twitchAccountState" class="pill">НЕ ПОДКЛЮЧЁН</span></div>
- <p class="muted">Кампании, награды и прогресс загружаются с Twitch через авторизованные ViewerDropsDashboard и Inventory.</p>
- <div class="row"><button id="linkTwitch">Подключить Twitch к Render</button><button id="unlinkTwitch" class="secondary" disabled>Отключить</button><button id="syncDrops" class="secondary" disabled>Обновить список</button></div>
- <div id="deviceFlow" hidden style="margin-top:14px">
-  <div class="muted">Открой Twitch и введи код авторизации:</div>
-  <div class="row" style="margin-top:8px"><strong id="deviceCode" style="font-size:24px;letter-spacing:3px"></strong><button id="copyDeviceCode" class="secondary">Копировать код</button><a id="deviceLink" href="https://www.twitch.tv/activate" target="_blank" rel="noopener" class="pill">Открыть Twitch</a></div>
-  <div id="deviceStatus" class="muted" style="margin-top:8px">Ожидаю подтверждения…</div>
- </div>
- <div id="dropsUpdated" class="muted" style="margin-top:12px">Список ещё не загружался.</div>
- <div id="dropsList" style="margin-top:12px" class="muted">Подключи Twitch, чтобы загрузить кампании и награды.</div>
-</section>
-<section class="panel">
- <strong>Добавить кампанию в серверную очередь</strong>
- <div class="grid">
-  <div><label for="campaign">Название кампании / награды</label><input id="campaign" maxlength="160" placeholder="Например, Twitch Drops campaign"></div>
-  <div><label for="game">Игра / категория Twitch</label><input id="game" maxlength="120" placeholder="Например, Apex Legends"></div>
- </div>
- <div class="row" style="margin-top:14px"><button id="add">Добавить задачу</button><span class="muted">Категория будет проверена через Twitch Helix.</span></div>
-</section>
-<section class="panel">
- <div class="row" style="justify-content:space-between"><strong>Состояние сервера</strong><button id="refresh" class="secondary">Обновить</button></div>
- <div id="status" class="muted" style="margin-top:10px">Подключи менеджер, чтобы увидеть состояние.</div>
-</section>
-<section class="panel">
- <div class="row" style="justify-content:space-between"><strong>Очередь задач</strong><span id="taskCount" class="pill">0</span></div>
- <div id="tasks" style="margin-top:12px" class="muted">Нет данных</div>
-</section>
-<section class="panel">
- <strong>Границы автоматизации</strong>
- <p class="muted">Сервер может искать Drops-enabled LIVE-каналы, проверять их статус и находить следующий канал после завершения текущего. Он не воспроизводит эфир, не имитирует зрителя, не получает и не забирает Drops за пользователя. Фактический прогресс и Claim контролирует Twitch.</p>
-</section>
-<div id="message" class="muted" role="status" style="margin-top:14px"></div>
-</main><script src="/manager.js"></script></body></html>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-head"><h1 id="listHeading">Открытые кампании</h1><span class="count" id="campaignCount">—</span></div>
+    <div class="sidebar-tools">
+      <input class="search" id="campaignSearch" type="search" placeholder="Поиск кампании или игры">
+      <button class="icon-button" id="refreshDrops" title="Обновить список">↻</button>
+    </div>
+    <div class="campaign-list" id="campaignList"><div class="empty">Сначала подключи Twitch и загрузи список кампаний.</div></div>
+    <div class="sidebar-foot"><span id="sidebarAccount">Twitch не подключён</span><span id="sidebarSync">Нет синхронизации</span></div>
+  </aside>
+
+  <main class="main">
+    <div class="connection">
+      <div class="connection-left">
+        <span class="connection-title">СЕРВЕР RENDER</span>
+        <span class="status-label" id="connectionStatus"><i class="status-dot"></i>Не подключён</span>
+      </div>
+      <div class="connection-actions" id="serverConnect">
+        <input class="connection-input" id="apiKey" type="password" autocomplete="off" placeholder="TDA_API_KEY">
+        <button class="btn primary" id="connect">Подключить</button>
+      </div>
+      <div class="connection-actions hidden" id="serverActions">
+        <span class="status-label" id="serverInfo">Сервер подключён</span>
+        <button class="btn subtle" id="linkTwitch">Подключить Twitch</button>
+        <button class="btn subtle" id="unlinkTwitch" disabled>Отключить</button>
+        <button class="btn subtle" id="syncDrops" disabled>Синхронизировать</button>
+        <button class="btn subtle" id="disconnect">Выйти</button>
+      </div>
+    </div>
+
+    <div class="device-flow hidden" id="deviceFlow">
+      <span class="device-status">Подтверди этот код на Twitch:</span>
+      <strong class="device-code" id="deviceCode"></strong>
+      <button class="btn subtle" id="copyDeviceCode">Копировать</button>
+      <a id="deviceLink" href="https://www.twitch.tv/activate" target="_blank" rel="noopener">Открыть Twitch ↗</a>
+      <span class="device-status" id="deviceStatus">Ожидание авторизации…</span>
+    </div>
+
+    <section class="workspace">
+      <nav class="top-tabs">
+        <button class="tab active" id="campaignTab">Кампании</button>
+        <button class="tab" id="inventoryTab">Инвентарь</button>
+        <div class="sync-info" id="syncInfo">Данные ещё не загружены</div>
+      </nav>
+
+      <div class="details-wrap" id="campaignView">
+        <div id="selectedCampaign"><div class="empty"><strong>Кампании Twitch</strong>Подключи аккаунт Twitch к Render, чтобы получить полный список доступных кампаний и наград.</div></div>
+      </div>
+
+      <div class="details-wrap hidden" id="inventoryView">
+        <div id="inventoryContent"><div class="empty"><strong>Инвентарь</strong>Здесь появятся кампании и награды с данными о прогрессе твоего Twitch-аккаунта.</div></div>
+      </div>
+
+      <div class="task-mini">
+        <div class="task-mini-head"><strong>Серверная очередь</strong><span class="count" id="taskCount">0</span></div>
+        <div class="task-mini-list" id="taskSummary">Задач пока нет.</div>
+      </div>
+    </section>
+    <div class="message" id="message" role="status">Подключи сервер и Twitch, чтобы загрузить кампании.</div>
+  </main>
+</div>
+<script src="/manager.js"></script>
+</body>
+</html>
