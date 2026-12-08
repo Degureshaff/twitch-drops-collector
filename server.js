@@ -11,7 +11,7 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-const VERSION = "5.1.0";
+const VERSION = "5.2.0";
 const API_KEY = process.env.TDA_API_KEY || "";
 
 function safeEqual(a, b) {
